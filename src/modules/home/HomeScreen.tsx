@@ -13,7 +13,7 @@ import { ROLE_LABEL, useApp } from "@/lib/store";
 import { MENUS } from "@/modules/shared/AppShell";
 
 interface Tile {
-  to: LinkProps["to"];
+  to: NonNullable<LinkProps["to"]>;
   label: string;
   text: string;
   icon: LucideIcon;

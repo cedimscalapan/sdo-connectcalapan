@@ -207,7 +207,7 @@ export function PrintButton({ label }: { label: string }) {
   );
 }
 
-const ROLE_HOME: Record<Role, LinkProps["to"]> = {
+const ROLE_HOME: Record<Role, NonNullable<LinkProps["to"]>> = {
   public: "/",
   frontdesk: "/front-desk",
   records: "/records",

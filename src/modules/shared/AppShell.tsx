@@ -46,7 +46,7 @@ export function Logo() {
 }
 
 interface MenuItem {
-  to: LinkProps["to"];
+  to: NonNullable<LinkProps["to"]>;
   label: string;
   icon: LucideIcon;
 }
