@@ -3,12 +3,29 @@ import { CalendarX, Check, ChevronLeft, ChevronRight, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { bookAppointment, closedReason, matchPerson, nextFreeSlot, officeOf, slotsFor } from "@/lib/actions";
+import {
+  bookAppointment,
+  closedReason,
+  matchPerson,
+  nextFreeSlot,
+  officeOf,
+  slotsFor,
+} from "@/lib/actions";
 import { addDays, fmtClock, fmtDate, ymd } from "@/lib/dates";
 import { useApp } from "@/lib/store";
 import type { Appointment, Priority } from "@/lib/types";
 import { PrintSheet } from "@/modules/shared/PrintSheet";
-import { BigButton, EmptyState, Field, PRIORITY_LABEL, PageHeader, Panel, PrintButton, SelectInput, TextInput } from "@/modules/shared/ui";
+import {
+  BigButton,
+  EmptyState,
+  Field,
+  PRIORITY_LABEL,
+  PageHeader,
+  Panel,
+  PrintButton,
+  SelectInput,
+  TextInput,
+} from "@/modules/shared/ui";
 import { PassCard, type PassInfo } from "@/modules/visits/PassCard";
 
 const PRIORITIES: Priority[] = ["none", "senior", "pwd", "pregnant"];
@@ -19,7 +36,8 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
   const today = ymd(new Date(now));
 
   // Defaults everywhere: the user's last office and the next free slot.
-  const firstOffice = (presetOffice && officeOf(s, presetOffice)?.id) || me?.lastOfficeId || s.offices[0]?.id || "";
+  const firstOffice =
+    (presetOffice && officeOf(s, presetOffice)?.id) || me?.lastOfficeId || s.offices[0]?.id || "";
   const [step, setStep] = useState(1);
   const [officeId, setOfficeId] = useState(firstOffice);
   const office = officeOf(s, officeId);
@@ -92,7 +110,11 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
     return (
       <div>
         <PageHeader title={t("Book a visit")} />
-        <EmptyState icon={CalendarX} title={t("No offices are open for booking yet")} text={t("Please ask the Front Desk for help.")} />
+        <EmptyState
+          icon={CalendarX}
+          title={t("No offices are open for booking yet")}
+          text={t("Please ask the Front Desk for help.")}
+        />
       </div>
     );
   }
@@ -110,7 +132,10 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
     };
     return (
       <div>
-        <PageHeader title={t("Booking sent")} subtitle={t("Show this code at the entrance. One scan checks you in.")} />
+        <PageHeader
+          title={t("Booking sent")}
+          subtitle={t("Show this code at the entrance. One scan checks you in.")}
+        />
         <Panel>
           <PassCard pass={pass} />
         </Panel>
@@ -156,7 +181,9 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
               <p className="text-base">
                 {office.name} · {service?.name} · {fmtDate(date, lang)} · {fmtClock(time, lang)}
               </p>
-              <p className="text-sm">{t("Uses the details and privacy consent saved in your account.")}</p>
+              <p className="text-sm">
+                {t("Uses the details and privacy consent saved in your account.")}
+              </p>
               <BigButton className="mt-3" onClick={() => submit(true)}>
                 {t("Book this now")}
               </BigButton>
@@ -164,7 +191,11 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
           )}
           <Panel className="grid gap-4">
             <Field label={t("Which office?")} htmlFor="office">
-              <SelectInput id="office" value={officeId} onChange={(e) => chooseOffice(e.target.value)}>
+              <SelectInput
+                id="office"
+                value={officeId}
+                onChange={(e) => chooseOffice(e.target.value)}
+              >
                 {s.offices.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.name}
@@ -174,17 +205,28 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
             </Field>
             <fieldset className="grid gap-2">
               <legend className="mb-1 text-base font-bold">{t("What do you need?")}</legend>
-              {office.services.length === 0 && <p className="text-base text-muted-foreground">{t("This office has no services listed yet.")}</p>}
+              {office.services.length === 0 && (
+                <p className="text-base text-muted-foreground">
+                  {t("This office has no services listed yet.")}
+                </p>
+              )}
               {office.services.map((x) => (
                 <label
                   key={x.id}
                   className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 border-border bg-card px-3 py-2 has-checked:border-primary has-checked:bg-secondary"
                 >
-                  <input type="radio" name="service" className="size-5 accent-primary" checked={serviceId === x.id} onChange={() => setServiceId(x.id)} />
+                  <input
+                    type="radio"
+                    name="service"
+                    className="size-5 accent-primary"
+                    checked={serviceId === x.id}
+                    onChange={() => setServiceId(x.id)}
+                  />
                   <span className="min-w-0">
                     <span className="block text-base font-bold">{x.name}</span>
                     <span className="block text-sm text-muted-foreground">
-                      {t("About {n} minutes", { n: x.minutes })} · {t("Bring")}: {x.requirements.join(", ")}
+                      {t("About {n} minutes", { n: x.minutes })} · {t("Bring")}:{" "}
+                      {x.requirements.join(", ")}
                     </span>
                   </span>
                 </label>
@@ -212,7 +254,9 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
                         aria-pressed={date === d}
                         onClick={() => chooseDate(d)}
                         className={`flex min-h-16 min-w-24 flex-col items-center justify-center rounded-xl border-2 px-3 text-base font-bold focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground ${
-                          reason ? "border-border bg-muted text-muted-foreground" : "border-border bg-card"
+                          reason
+                            ? "border-border bg-muted text-muted-foreground"
+                            : "border-border bg-card"
                         }`}
                       >
                         {d === today ? t("Today") : fmtDate(d, lang)}
@@ -229,10 +273,18 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
                 <EmptyState
                   icon={CalendarX}
                   title={t("The office is closed on this day")}
-                  text={closed.kind === "holiday" ? closed.name : t("Offices are open Monday to Friday.")}
+                  text={
+                    closed.kind === "holiday"
+                      ? closed.name
+                      : t("Offices are open Monday to Friday.")
+                  }
                 />
               ) : slots.every((x) => !x.free) ? (
-                <EmptyState icon={CalendarX} title={t("No free slots on this day")} text={t("Please pick another day.")} />
+                <EmptyState
+                  icon={CalendarX}
+                  title={t("No free slots on this day")}
+                  text={t("Please pick another day.")}
+                />
               ) : (
                 <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                   {slots.map((x) => (
@@ -252,12 +304,25 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
               )}
             </div>
           </Panel>
-          {error && <p role="alert" className="rounded-xl bg-destructive p-3 text-base font-bold text-destructive-foreground">{error}</p>}
+          {error && (
+            <p
+              role="alert"
+              className="rounded-xl bg-destructive p-3 text-base font-bold text-destructive-foreground"
+            >
+              {error}
+            </p>
+          )}
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
             <BigButton variant="outline" onClick={() => setStep(1)}>
               <ChevronLeft aria-hidden /> {t("Back")}
             </BigButton>
-            <BigButton onClick={() => { setError(""); setStep(3); }} disabled={!time || !slots.some((x) => x.time === time && x.free)}>
+            <BigButton
+              onClick={() => {
+                setError("");
+                setStep(3);
+              }}
+              disabled={!time || !slots.some((x) => x.time === time && x.free)}
+            >
               {t("Next: your details")} <ChevronRight aria-hidden />
             </BigButton>
           </div>
@@ -287,28 +352,59 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
               </p>
             ) : (
               <>
-                <Field label={t("Mobile number")} htmlFor="phone" hint={t("Used only to match your booking and send updates.")}>
-                  <TextInput id="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="09XX XXX XXXX" />
+                <Field
+                  label={t("Mobile number")}
+                  htmlFor="phone"
+                  hint={t("Used only to match your booking and send updates.")}
+                >
+                  <TextInput
+                    id="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="09XX XXX XXXX"
+                  />
                 </Field>
                 {known ? (
                   <p className="rounded-xl bg-success p-3 text-base font-bold text-success-foreground">
                     <Check className="mr-1 inline size-5" aria-hidden />
-                    {t("Welcome back! We already have your details, so there is nothing more to type.")}
+                    {t(
+                      "Welcome back! We already have your details, so there is nothing more to type.",
+                    )}
                   </p>
                 ) : (
                   <>
                     <Field label={t("Full name")} htmlFor="name">
-                      <TextInput id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+                      <TextInput
+                        id="name"
+                        autoComplete="name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                      />
                     </Field>
                     <Field label={t("Email (optional)")} htmlFor="email">
-                      <TextInput id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                      <TextInput
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                      />
                     </Field>
                   </>
                 )}
               </>
             )}
             <Field label={t("Priority lane (optional)")} htmlFor="priority">
-              <SelectInput id="priority" value={priority} onChange={(e) => setPriority(PRIORITIES.find((p) => p === e.target.value) ?? "none")}>
+              <SelectInput
+                id="priority"
+                value={priority}
+                onChange={(e) =>
+                  setPriority(PRIORITIES.find((p) => p === e.target.value) ?? "none")
+                }
+              >
                 {PRIORITIES.map((p) => (
                   <option key={p} value={p}>
                     {t(PRIORITY_LABEL[p])}
@@ -317,11 +413,27 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
               </SelectInput>
             </Field>
             <label className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-border p-3 text-base has-checked:border-primary has-checked:bg-secondary">
-              <input type="checkbox" className="mt-1 size-5 accent-primary" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              <span>{t("I agree that SDO Calapan may use these details to manage my visit, under the Data Privacy Act of 2012.")}</span>
+              <input
+                type="checkbox"
+                className="mt-1 size-5 accent-primary"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+              />
+              <span>
+                {t(
+                  "I agree that SDO Calapan may use these details to manage my visit, under the Data Privacy Act of 2012.",
+                )}
+              </span>
             </label>
           </Panel>
-          {error && <p role="alert" className="rounded-xl bg-destructive p-3 text-base font-bold text-destructive-foreground">{error}</p>}
+          {error && (
+            <p
+              role="alert"
+              className="rounded-xl bg-destructive p-3 text-base font-bold text-destructive-foreground"
+            >
+              {error}
+            </p>
+          )}
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
             <BigButton type="button" variant="outline" onClick={() => setStep(2)}>
               <ChevronLeft aria-hidden /> {t("Back")}

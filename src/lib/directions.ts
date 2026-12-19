@@ -5,7 +5,10 @@ import type { Office } from "./types";
 export function directions(office: Office, accessible: boolean, t: T): string[] {
   const name = office.name;
   if (accessible) {
-    const steps = [t("Use the ramp at the right side of the main entrance."), t("Check in at the Front Desk. Priority seating is beside it.")];
+    const steps = [
+      t("Use the ramp at the right side of the main entrance."),
+      t("Check in at the Front Desk. Priority seating is beside it."),
+    ];
     if (office.floor === 1) {
       steps.push(t("The ground-floor corridor is step-free."), t(office.way));
     } else {
@@ -17,8 +20,12 @@ export function directions(office: Office, accessible: boolean, t: T): string[] 
     return steps;
   }
   const steps = [t("Enter through the main entrance and check in at the Front Desk.")];
-  if (office.floor === 2) steps.push(t("Turn right and take the stairs beside the ICT Unit to the 2nd floor."));
-  steps.push(t(office.way), t("Look for Room {room}: {office}.", { room: office.room, office: name }));
+  if (office.floor === 2)
+    steps.push(t("Turn right and take the stairs beside the ICT Unit to the 2nd floor."));
+  steps.push(
+    t(office.way),
+    t("Look for Room {room}: {office}.", { room: office.room, office: name }),
+  );
   return steps;
 }
 
@@ -42,6 +49,31 @@ export function searchByNeed(offices: Office[], query: string) {
 }
 
 const STOP = new Set([
-  "where", "what", "how", "the", "can", "get", "for", "and", "you", "request", "need", "want", "saan", "ako", "ang", "nang", "mga",
-  "paano", "ano", "kailangan", "gusto", "kumuha", "with", "from", "have", "does", "mag",
+  "where",
+  "what",
+  "how",
+  "the",
+  "can",
+  "get",
+  "for",
+  "and",
+  "you",
+  "request",
+  "need",
+  "want",
+  "saan",
+  "ako",
+  "ang",
+  "nang",
+  "mga",
+  "paano",
+  "ano",
+  "kailangan",
+  "gusto",
+  "kumuha",
+  "with",
+  "from",
+  "have",
+  "does",
+  "mag",
 ]);

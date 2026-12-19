@@ -8,8 +8,17 @@ export function DuePill({ doc }: { doc: Doc }) {
   const { t, lang } = useApp();
   if (!doc.dueDate) return null;
   const today = ymd(new Date());
-  if (isOverdue(doc, today)) return <Pill tone="bad">{t("Overdue")} · {fmtDate(doc.dueDate, lang)}</Pill>;
-  return <Pill tone={doc.dueDate === today ? "warn" : "muted"}>{t("Due")} {fmtDate(doc.dueDate, lang)}</Pill>;
+  if (isOverdue(doc, today))
+    return (
+      <Pill tone="bad">
+        {t("Overdue")} · {fmtDate(doc.dueDate, lang)}
+      </Pill>
+    );
+  return (
+    <Pill tone={doc.dueDate === today ? "warn" : "muted"}>
+      {t("Due")} {fmtDate(doc.dueDate, lang)}
+    </Pill>
+  );
 }
 
 /** Staff-only summary of a document. The public tracker never uses this. */
@@ -20,7 +29,8 @@ export function DocSummary({ doc }: { doc: Doc }) {
       <p className="font-mono text-base font-bold">{doc.tracking}</p>
       <p className="text-lg font-bold leading-snug">{doc.subject}</p>
       <p className="text-sm text-muted-foreground">
-        {doc.type || t("Not yet encoded")} {doc.source && <>· {doc.source}</>} · {t("Now at")}: {officeName(s, doc.officeId)}
+        {doc.type || t("Not yet encoded")} {doc.source && <>· {doc.source}</>} · {t("Now at")}:{" "}
+        {officeName(s, doc.officeId)}
       </p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         <StatusPill status={doc.status} />

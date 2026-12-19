@@ -10,7 +10,11 @@ export function FrontDeskScreen() {
   const { t } = useApp();
   return (
     <RoleGate allow={["frontdesk"]}>
-      <PageHeader title={t("Front Desk")} subtitle={t("One scan or tap at the entrance. Service complete needs your tap.")} back={false} />
+      <PageHeader
+        title={t("Front Desk")}
+        subtitle={t("One scan or tap at the entrance. Service complete needs your tap.")}
+        back={false}
+      />
       {flags.kioskMode && (
         <BigButton asChild variant="outline" className="mb-4">
           <Link to="/survey" search={{ kiosk: true }}>

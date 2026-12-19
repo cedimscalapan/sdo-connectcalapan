@@ -7,12 +7,23 @@ import { ROLE_LABEL, useApp } from "@/lib/store";
 import type { Priority, Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function PageHeader({ title, subtitle, back = true }: { title: string; subtitle?: string; back?: boolean }) {
+export function PageHeader({
+  title,
+  subtitle,
+  back = true,
+}: {
+  title: string;
+  subtitle?: string;
+  back?: boolean;
+}) {
   const { t } = useApp();
   return (
     <header className="mb-5">
       {back && (
-        <Link to="/" className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+        <Link
+          to="/"
+          className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+        >
           <ArrowLeft className="size-4" aria-hidden /> {t("Home")}
         </Link>
       )}
@@ -23,10 +34,25 @@ export function PageHeader({ title, subtitle, back = true }: { title: string; su
 }
 
 export function Panel({ className, ...props }: ComponentProps<"section">) {
-  return <section className={cn("rounded-2xl border-2 border-border bg-card p-4 shadow-card sm:p-5", className)} {...props} />;
+  return (
+    <section
+      className={cn("rounded-2xl border-2 border-border bg-card p-4 shadow-card sm:p-5", className)}
+      {...props}
+    />
+  );
 }
 
-export function EmptyState({ icon: Icon, title, text, children }: { icon: LucideIcon; title: string; text?: string; children?: ReactNode }) {
+export function EmptyState({
+  icon: Icon,
+  title,
+  text,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  text?: string;
+  children?: ReactNode;
+}) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-border bg-muted/50 px-4 py-8 text-center">
       <Icon className="size-10 text-primary" aria-hidden />
@@ -46,8 +72,26 @@ const TONES: Record<Tone, string> = {
   muted: "bg-muted text-muted-foreground",
 };
 
-export function Pill({ tone = "info", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
-  return <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-bold whitespace-nowrap", TONES[tone], className)}>{children}</span>;
+export function Pill({
+  tone = "info",
+  children,
+  className,
+}: {
+  tone?: Tone;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-bold whitespace-nowrap",
+        TONES[tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
 }
 
 export const STATUS_TONE: Record<string, Tone> = {
@@ -97,12 +141,23 @@ export function PriorityPill({ priority }: { priority: Priority }) {
   if (priority === "none") return null;
   return (
     <Pill tone="warn">
-      <ShieldAlert className="size-3.5" aria-hidden /> {t("Priority")}: {t(PRIORITY_LABEL[priority])}
+      <ShieldAlert className="size-3.5" aria-hidden /> {t("Priority")}:{" "}
+      {t(PRIORITY_LABEL[priority])}
     </Pill>
   );
 }
 
-export function Field({ label, hint, children, htmlFor }: { label: string; hint?: string; htmlFor: string; children: ReactNode }) {
+export function Field({
+  label,
+  hint,
+  children,
+  htmlFor,
+}: {
+  label: string;
+  hint?: string;
+  htmlFor: string;
+  children: ReactNode;
+}) {
   return (
     <div className="grid gap-1.5">
       <label htmlFor={htmlFor} className="text-base font-bold">
@@ -131,12 +186,22 @@ export function TextArea({ className, ...props }: ComponentProps<"textarea">) {
 
 /** Large touch-friendly button used across the app. */
 export function BigButton({ className, ...props }: ComponentProps<typeof Button>) {
-  return <Button className={cn("h-12 rounded-xl px-5 text-base font-bold [&_svg]:size-5", className)} {...props} />;
+  return (
+    <Button
+      className={cn("h-12 rounded-xl px-5 text-base font-bold [&_svg]:size-5", className)}
+      {...props}
+    />
+  );
 }
 
 export function PrintButton({ label }: { label: string }) {
   return (
-    <BigButton type="button" variant="outline" onClick={() => window.print()} className="print:hidden">
+    <BigButton
+      type="button"
+      variant="outline"
+      onClick={() => window.print()}
+      className="print:hidden"
+    >
       <Printer aria-hidden /> {label}
     </BigButton>
   );
@@ -158,8 +223,12 @@ export function RoleGate({ allow, children }: { allow: Role[]; children: ReactNo
   return (
     <EmptyState
       icon={ShieldAlert}
-      title={t("This screen is for {roles}", { roles: allow.map((r) => t(ROLE_LABEL[r])).join(", ") })}
-      text={t("You are signed in as {role}. Switch role to open it.", { role: t(ROLE_LABEL[session.role]) })}
+      title={t("This screen is for {roles}", {
+        roles: allow.map((r) => t(ROLE_LABEL[r])).join(", "),
+      })}
+      text={t("You are signed in as {role}. Switch role to open it.", {
+        role: t(ROLE_LABEL[session.role]),
+      })}
     >
       <BigButton asChild className="mt-2">
         <Link to="/login">{t("Switch role")}</Link>

@@ -2,15 +2,40 @@ import { FilePlus2, FileX, ScanLine } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { canDoc, docAction, encodeDocument, officeName, personOf, recordScan, submitDocument, type DocAction } from "@/lib/actions";
+import {
+  canDoc,
+  docAction,
+  encodeDocument,
+  officeName,
+  personOf,
+  recordScan,
+  submitDocument,
+  type DocAction,
+} from "@/lib/actions";
 import { addDays, fmtDate, ymd } from "@/lib/dates";
 import { RECORDS_OFFICE } from "@/lib/seed";
 import { useApp } from "@/lib/store";
 import type { Doc, DocStatus, Urgency } from "@/lib/types";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { PrintSheet } from "@/modules/shared/PrintSheet";
 import { QrCode } from "@/modules/shared/QrCode";
-import { BigButton, EmptyState, Field, PageHeader, Panel, PrintButton, RoleGate, SelectInput, TextInput } from "@/modules/shared/ui";
+import {
+  BigButton,
+  EmptyState,
+  Field,
+  PageHeader,
+  Panel,
+  PrintButton,
+  RoleGate,
+  SelectInput,
+  TextInput,
+} from "@/modules/shared/ui";
 
 import { DocHistory, DocSummary } from "./DocBits";
 
@@ -20,8 +45,23 @@ const FILTERS: { id: string; label: string; statuses: DocStatus[] }[] = [
   { id: "release", label: "To release", statuses: ["Completed", "Ready for pickup"] },
   { id: "done", label: "Done", statuses: ["Released", "Archived"] },
 ];
-const TYPES = ["Request", "Application", "Memorandum", "Endorsement", "Voucher", "Report", "Complaint", "Other"];
-const SOURCES = ["Walk-in client", "Public school", "Private school", "Regional Office", "Other agency"];
+const TYPES = [
+  "Request",
+  "Application",
+  "Memorandum",
+  "Endorsement",
+  "Voucher",
+  "Report",
+  "Complaint",
+  "Other",
+];
+const SOURCES = [
+  "Walk-in client",
+  "Public school",
+  "Private school",
+  "Regional Office",
+  "Other agency",
+];
 const URGENCIES: Urgency[] = ["Routine", "Urgent", "Rush"];
 const RELEASE_ACTIONS: { action: DocAction; label: string }[] = [
   { action: "ready", label: "Mark ready for pickup" },
@@ -47,13 +87,21 @@ function Records() {
   const q = query.trim().toLowerCase();
   const active = FILTERS.find((f) => f.id === filter);
   const shown = s.documents.filter((d) =>
-    q ? d.tracking.toLowerCase().includes(q) || d.token.toLowerCase() === q || d.subject.toLowerCase().includes(q) : (active?.statuses.includes(d.status) ?? true),
+    q
+      ? d.tracking.toLowerCase().includes(q) ||
+        d.token.toLowerCase() === q ||
+        d.subject.toLowerCase().includes(q)
+      : (active?.statuses.includes(d.status) ?? true),
   );
   const open = s.documents.find((d) => d.id === openId);
 
   return (
     <div className="grid gap-4">
-      <PageHeader title={t("Records")} subtitle={t("A scan only records movement. Routing and release need your tap.")} back={false} />
+      <PageHeader
+        title={t("Records")}
+        subtitle={t("A scan only records movement. Routing and release need your tap.")}
+        back={false}
+      />
       <form
         className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
         onSubmit={(e) => {
@@ -65,10 +113,23 @@ function Records() {
           }
         }}
       >
-        <Field label={t("Scan or search a document")} htmlFor="doc-search" hint={t("A handheld scanner types the code here. Press Enter to record the scan.")}>
+        <Field
+          label={t("Scan or search a document")}
+          htmlFor="doc-search"
+          hint={t("A handheld scanner types the code here. Press Enter to record the scan.")}
+        >
           <div className="relative">
-            <ScanLine className="pointer-events-none absolute left-3 top-3.5 size-5 text-muted-foreground" aria-hidden />
-            <TextInput id="doc-search" className="pl-10" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Tracking number, code or subject")} />
+            <ScanLine
+              className="pointer-events-none absolute left-3 top-3.5 size-5 text-muted-foreground"
+              aria-hidden
+            />
+            <TextInput
+              id="doc-search"
+              className="pl-10"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("Tracking number, code or subject")}
+            />
           </div>
         </Field>
         <BigButton type="button" variant="secondary" onClick={() => setAdding(true)}>
@@ -77,7 +138,11 @@ function Records() {
       </form>
 
       {!q && (
-        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("Filter documents")}>
+        <div
+          className="flex gap-2 overflow-x-auto pb-1"
+          role="group"
+          aria-label={t("Filter documents")}
+        >
           {FILTERS.map((f) => (
             <button
               key={f.id}
@@ -92,11 +157,21 @@ function Records() {
         </div>
       )}
 
-      {shown.length === 0 && <EmptyState icon={FileX} title={q ? t("No document matches your search") : t("Nothing here right now")} text={t("Documents will appear here as they move.")} />}
+      {shown.length === 0 && (
+        <EmptyState
+          icon={FileX}
+          title={q ? t("No document matches your search") : t("Nothing here right now")}
+          text={t("Documents will appear here as they move.")}
+        />
+      )}
       <ul className="grid gap-3">
         {shown.map((d) => (
           <li key={d.id}>
-            <button type="button" onClick={() => setOpenId(d.id)} className="w-full rounded-2xl border-2 border-border bg-card p-4 text-left shadow-card focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring">
+            <button
+              type="button"
+              onClick={() => setOpenId(d.id)}
+              className="w-full rounded-2xl border-2 border-border bg-card p-4 text-left shadow-card focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+            >
               <DocSummary doc={d} />
             </button>
           </li>
@@ -104,7 +179,9 @@ function Records() {
       </ul>
 
       <Dialog open={open !== undefined} onOpenChange={(o) => !o && setOpenId(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl">{open && <DocDetail doc={open} />}</DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl">
+          {open && <DocDetail doc={open} />}
+        </DialogContent>
       </Dialog>
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl">
@@ -129,27 +206,49 @@ function DocDetail({ doc }: { doc: Doc }) {
   const [subject, setSubject] = useState(doc.subject);
   const [urgency, setUrgency] = useState<Urgency>(doc.urgency);
   const [dueDate, setDueDate] = useState(doc.dueDate ?? addDays(today, 5));
-  const [toOfficeId, setToOfficeId] = useState(s.offices.find((o) => o.id !== RECORDS_OFFICE)?.id ?? "");
+  const [toOfficeId, setToOfficeId] = useState(
+    s.offices.find((o) => o.id !== RECORDS_OFFICE)?.id ?? "",
+  );
   const owner = personOf(s, doc.personId);
 
   const slip = (
     <div className="grid gap-3 text-base">
       <p className="text-xl font-bold">{t("Routing slip")}</p>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-4">
-        <QrCode token={doc.token} size={120} label={t("QR code for {ref}", { ref: doc.tracking })} />
+        <QrCode
+          token={doc.token}
+          size={120}
+          label={t("QR code for {ref}", { ref: doc.tracking })}
+        />
         <div>
           <p className="font-mono text-lg font-bold">{doc.tracking}</p>
-          <p>{doc.type} · {doc.source}</p>
-          <p><strong>{doc.subject}</strong></p>
-          <p>{t(doc.urgency)}{doc.dueDate && <> · {t("Due")} {fmtDate(doc.dueDate, lang)}</>}</p>
-          <p>{t("Route to")}: <strong>{officeName(s, doc.officeId)}</strong></p>
+          <p>
+            {doc.type} · {doc.source}
+          </p>
+          <p>
+            <strong>{doc.subject}</strong>
+          </p>
+          <p>
+            {t(doc.urgency)}
+            {doc.dueDate && (
+              <>
+                {" "}
+                · {t("Due")} {fmtDate(doc.dueDate, lang)}
+              </>
+            )}
+          </p>
+          <p>
+            {t("Route to")}: <strong>{officeName(s, doc.officeId)}</strong>
+          </p>
         </div>
       </div>
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr>
             {["Office", "Received by", "Date and time", "Action taken"].map((h) => (
-              <th key={h} className="border-2 border-foreground p-1 text-left">{t(h)}</th>
+              <th key={h} className="border-2 border-foreground p-1 text-left">
+                {t(h)}
+              </th>
             ))}
           </tr>
         </thead>
@@ -163,7 +262,9 @@ function DocDetail({ doc }: { doc: Doc }) {
           ))}
         </tbody>
       </table>
-      <p className="text-sm">{t("A scan of this code only records movement. It is not an approval or a signature.")}</p>
+      <p className="text-sm">
+        {t("A scan of this code only records movement. It is not an approval or a signature.")}
+      </p>
     </div>
   );
 
@@ -182,38 +283,83 @@ function DocDetail({ doc }: { doc: Doc }) {
           className="grid gap-3 rounded-xl border-2 border-border p-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (run((state, ctx) => encodeDocument(state, doc.id, { type, source, subject, urgency, dueDate, toOfficeId }, ctx))) toast.success(t("Encoded and routed."));
+            if (
+              run((state, ctx) =>
+                encodeDocument(
+                  state,
+                  doc.id,
+                  { type, source, subject, urgency, dueDate, toOfficeId },
+                  ctx,
+                ),
+              )
+            )
+              toast.success(t("Encoded and routed."));
           }}
         >
           <p className="text-lg font-bold">{t("Encode and route")}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t("Type")} htmlFor="e-type">
               <SelectInput id="e-type" value={type} onChange={(e) => setType(e.target.value)}>
-                {TYPES.map((x) => <option key={x}>{x}</option>)}
+                {TYPES.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
               </SelectInput>
             </Field>
             <Field label={t("Source")} htmlFor="e-source">
               <SelectInput id="e-source" value={source} onChange={(e) => setSource(e.target.value)}>
-                {SOURCES.map((x) => <option key={x}>{x}</option>)}
+                {SOURCES.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
               </SelectInput>
             </Field>
           </div>
           <Field label={t("Subject")} htmlFor="e-subject">
-            <TextInput id="e-subject" required value={subject} onChange={(e) => setSubject(e.target.value)} />
+            <TextInput
+              id="e-subject"
+              required
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+            />
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t("Urgency")} htmlFor="e-urgency">
-              <SelectInput id="e-urgency" value={urgency} onChange={(e) => setUrgency(URGENCIES.find((u) => u === e.target.value) ?? "Routine")}>
-                {URGENCIES.map((x) => <option key={x} value={x}>{t(x)}</option>)}
+              <SelectInput
+                id="e-urgency"
+                value={urgency}
+                onChange={(e) =>
+                  setUrgency(URGENCIES.find((u) => u === e.target.value) ?? "Routine")
+                }
+              >
+                {URGENCIES.map((x) => (
+                  <option key={x} value={x}>
+                    {t(x)}
+                  </option>
+                ))}
               </SelectInput>
             </Field>
             <Field label={t("Due date")} htmlFor="e-due">
-              <TextInput id="e-due" type="date" min={today} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+              <TextInput
+                id="e-due"
+                type="date"
+                min={today}
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+              />
             </Field>
           </div>
           <Field label={t("Route to")} htmlFor="e-office">
-            <SelectInput id="e-office" value={toOfficeId} onChange={(e) => setToOfficeId(e.target.value)}>
-              {s.offices.filter((o) => o.id !== RECORDS_OFFICE).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+            <SelectInput
+              id="e-office"
+              value={toOfficeId}
+              onChange={(e) => setToOfficeId(e.target.value)}
+            >
+              {s.offices
+                .filter((o) => o.id !== RECORDS_OFFICE)
+                .map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
             </SelectInput>
           </Field>
           <BigButton type="submit">{t("Save and route")}</BigButton>
@@ -226,7 +372,12 @@ function DocDetail({ doc }: { doc: Doc }) {
             key={a.action}
             variant={a.action === "archive" ? "outline" : "default"}
             onClick={() => {
-              if (run((state, ctx) => docAction(state, doc.id, a.action, { toOfficeId: null, remarks: "" }, ctx)) && a.action === "ready")
+              if (
+                run((state, ctx) =>
+                  docAction(state, doc.id, a.action, { toOfficeId: null, remarks: "" }, ctx),
+                ) &&
+                a.action === "ready"
+              )
                 toast.success(t("Owner notified in the app and by mock SMS."));
             }}
           >
@@ -251,23 +402,39 @@ function CounterForm({ onDone }: { onDone: (doc: Doc) => void }) {
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        const doc = run((state, ctx) => submitDocument(state, { name, phone, email: "", subject, fileName: "" }, ctx));
+        const doc = run((state, ctx) =>
+          submitDocument(state, { name, phone, email: "", subject, fileName: "" }, ctx),
+        );
         if (doc) onDone(doc);
         else toast.error(t("Please enter the name, mobile number and subject."));
       }}
     >
       <DialogHeader>
         <DialogTitle className="text-2xl">{t("Receive at counter")}</DialogTitle>
-        <DialogDescription className="text-base">{t("For paper documents handed over in person.")}</DialogDescription>
+        <DialogDescription className="text-base">
+          {t("For paper documents handed over in person.")}
+        </DialogDescription>
       </DialogHeader>
       <Field label={t("Full name")} htmlFor="c-name">
         <TextInput id="c-name" required value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
       <Field label={t("Mobile number")} htmlFor="c-phone">
-        <TextInput id="c-phone" type="tel" inputMode="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <TextInput
+          id="c-phone"
+          type="tel"
+          inputMode="tel"
+          required
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+        />
       </Field>
       <Field label={t("Subject")} htmlFor="c-subject">
-        <TextInput id="c-subject" required value={subject} onChange={(e) => setSubject(e.target.value)} />
+        <TextInput
+          id="c-subject"
+          required
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+        />
       </Field>
       <BigButton type="submit">{t("Create tracking number")}</BigButton>
     </form>

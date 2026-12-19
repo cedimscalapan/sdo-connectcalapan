@@ -6,9 +6,23 @@ import { canDoc, docAction, isOverdue, recordScan, type DocAction } from "@/lib/
 import { ymd } from "@/lib/dates";
 import { useApp } from "@/lib/store";
 import type { Doc } from "@/lib/types";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BigButton, EmptyState, Field, PageHeader, RoleGate, SelectInput, TextInput } from "@/modules/shared/ui";
+import {
+  BigButton,
+  EmptyState,
+  Field,
+  PageHeader,
+  RoleGate,
+  SelectInput,
+  TextInput,
+} from "@/modules/shared/ui";
 import { VisitorList } from "@/modules/visits/VisitorList";
 
 import { DocHistory, DocSummary } from "./DocBits";
@@ -36,15 +50,27 @@ function InboxBody() {
   const today = ymd(new Date());
 
   const docs = s.documents
-    .filter((d) => d.officeId === session.officeId && (d.status === "In Transit" || d.status === "For Action" || d.status === "On Hold"))
+    .filter(
+      (d) =>
+        d.officeId === session.officeId &&
+        (d.status === "In Transit" || d.status === "For Action" || d.status === "On Hold"),
+    )
     .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
 
   return (
     <div>
-      <PageHeader title={t("My Inbox")} subtitle={t("One tap to receive, forward or complete.")} back={false} />
+      <PageHeader
+        title={t("My Inbox")}
+        subtitle={t("One tap to receive, forward or complete.")}
+        back={false}
+      />
       <div className="mb-4 max-w-sm">
         <Field label={t("My office")} htmlFor="my-office">
-          <SelectInput id="my-office" value={session.officeId} onChange={(e) => setSession({ officeId: e.target.value })}>
+          <SelectInput
+            id="my-office"
+            value={session.officeId}
+            onChange={(e) => setSession({ officeId: e.target.value })}
+          >
             {s.offices.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
@@ -75,15 +101,34 @@ function InboxBody() {
               setScan("");
             }}
           >
-            <Field label={t("Scan a document QR")} htmlFor="inbox-scan" hint={t("A scan only records movement. Tap Receive to accept the document.")}>
+            <Field
+              label={t("Scan a document QR")}
+              htmlFor="inbox-scan"
+              hint={t("A scan only records movement. Tap Receive to accept the document.")}
+            >
               <div className="relative">
-                <ScanLine className="pointer-events-none absolute left-3 top-3.5 size-5 text-muted-foreground" aria-hidden />
-                <TextInput id="inbox-scan" className="pl-10" value={scan} onChange={(e) => setScan(e.target.value)} placeholder={t("Tracking number or code")} />
+                <ScanLine
+                  className="pointer-events-none absolute left-3 top-3.5 size-5 text-muted-foreground"
+                  aria-hidden
+                />
+                <TextInput
+                  id="inbox-scan"
+                  className="pl-10"
+                  value={scan}
+                  onChange={(e) => setScan(e.target.value)}
+                  placeholder={t("Tracking number or code")}
+                />
               </div>
             </Field>
           </form>
 
-          {docs.length === 0 && <EmptyState icon={Inbox} title={t("Your inbox is clear")} text={t("Documents routed to your office will appear here.")} />}
+          {docs.length === 0 && (
+            <EmptyState
+              icon={Inbox}
+              title={t("Your inbox is clear")}
+              text={t("Documents routed to your office will appear here.")}
+            />
+          )}
           <ul className="grid gap-3">
             {docs.map((d) => {
               const overdue = isOverdue(d, today);
@@ -96,7 +141,21 @@ function InboxBody() {
                   <DocSummary doc={d} />
                   <div className="flex flex-wrap gap-2">
                     {ONE_TAP.filter((a) => canDoc(d, a.action)).map((a) => (
-                      <BigButton key={a.action} variant={a.primary ? "default" : "outline"} onClick={() => run((state, ctx) => docAction(state, d.id, a.action, { toOfficeId: null, remarks: "" }, ctx))}>
+                      <BigButton
+                        key={a.action}
+                        variant={a.primary ? "default" : "outline"}
+                        onClick={() =>
+                          run((state, ctx) =>
+                            docAction(
+                              state,
+                              d.id,
+                              a.action,
+                              { toOfficeId: null, remarks: "" },
+                              ctx,
+                            ),
+                          )
+                        }
+                      >
                         {t(a.label)}
                       </BigButton>
                     ))}
@@ -119,7 +178,9 @@ function InboxBody() {
       </Tabs>
 
       <Dialog open={forward !== null} onOpenChange={(o) => !o && setForward(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl">{forward && <ForwardForm doc={forward} onDone={() => setForward(null)} />}</DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl">
+          {forward && <ForwardForm doc={forward} onDone={() => setForward(null)} />}
+        </DialogContent>
       </Dialog>
     </div>
   );
@@ -135,7 +196,8 @@ function ForwardForm({ doc, onDone }: { doc: Doc; onDone: () => void }) {
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        if (run((state, ctx) => docAction(state, doc.id, "forward", { toOfficeId, remarks }, ctx))) toast.success(t("Forwarded."));
+        if (run((state, ctx) => docAction(state, doc.id, "forward", { toOfficeId, remarks }, ctx)))
+          toast.success(t("Forwarded."));
         onDone();
       }}
     >
@@ -144,7 +206,11 @@ function ForwardForm({ doc, onDone }: { doc: Doc; onDone: () => void }) {
         <DialogDescription className="font-mono text-base">{doc.tracking}</DialogDescription>
       </DialogHeader>
       <Field label={t("Route to")} htmlFor="f-office">
-        <SelectInput id="f-office" value={toOfficeId} onChange={(e) => setToOfficeId(e.target.value)}>
+        <SelectInput
+          id="f-office"
+          value={toOfficeId}
+          onChange={(e) => setToOfficeId(e.target.value)}
+        >
           {others.map((o) => (
             <option key={o.id} value={o.id}>
               {o.name}

@@ -4,7 +4,15 @@ import { useState } from "react";
 
 import { officeName, submitSurvey, surveyGate } from "@/lib/actions";
 import { useApp } from "@/lib/store";
-import { BigButton, EmptyState, Field, PageHeader, Panel, TextArea, TextInput } from "@/modules/shared/ui";
+import {
+  BigButton,
+  EmptyState,
+  Field,
+  PageHeader,
+  Panel,
+  TextArea,
+  TextInput,
+} from "@/modules/shared/ui";
 
 const FACES = [
   { rating: 1, emoji: "😞", label: "Very poor" },
@@ -15,7 +23,13 @@ const FACES = [
 ];
 
 /** Three questions, shown only after service is marked complete. */
-export function SurveyScreen({ presetToken, kiosk }: { presetToken: string | undefined; kiosk: boolean }) {
+export function SurveyScreen({
+  presetToken,
+  kiosk,
+}: {
+  presetToken: string | undefined;
+  kiosk: boolean;
+}) {
   const { s, t, me, run } = useApp();
   const [token, setToken] = useState(presetToken ?? "");
   const [typed, setTyped] = useState("");
@@ -25,7 +39,9 @@ export function SurveyScreen({ presetToken, kiosk }: { presetToken: string | und
   const [sent, setSent] = useState<number | null>(null);
 
   const { gate, visit } = surveyGate(s, token);
-  const mine = me ? s.visits.filter((v) => v.personId === me.id && v.status === "complete" && !v.surveyDone) : [];
+  const mine = me
+    ? s.visits.filter((v) => v.personId === me.id && v.status === "complete" && !v.surveyDone)
+    : [];
 
   function reset() {
     setToken("");
@@ -36,7 +52,13 @@ export function SurveyScreen({ presetToken, kiosk }: { presetToken: string | und
     setSent(null);
   }
 
-  const header = <PageHeader title={t("Tell us how we did")} subtitle={t("3 short questions. Your answers help us serve you better.")} back={!kiosk} />;
+  const header = (
+    <PageHeader
+      title={t("Tell us how we did")}
+      subtitle={t("3 short questions. Your answers help us serve you better.")}
+      back={!kiosk}
+    />
+  );
 
   if (sent !== null) {
     return (
@@ -45,7 +67,11 @@ export function SurveyScreen({ presetToken, kiosk }: { presetToken: string | und
         <EmptyState
           icon={HeartHandshake}
           title={t("Thank you for your feedback!")}
-          text={sent <= 2 ? t("We are sorry about your experience. The office head will follow up on it.") : t("Your answers were saved.")}
+          text={
+            sent <= 2
+              ? t("We are sorry about your experience. The office head will follow up on it.")
+              : t("Your answers were saved.")
+          }
         >
           {kiosk ? (
             <BigButton className="mt-2" onClick={reset}>
@@ -82,8 +108,17 @@ export function SurveyScreen({ presetToken, kiosk }: { presetToken: string | und
             setToken(typed.trim().toUpperCase());
           }}
         >
-          <Field label={t("Scan or type the code on your visitor pass")} htmlFor="survey-code" hint={t("The code looks like ABCD-EFGH-JKLM.")}>
-            <TextInput id="survey-code" value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" />
+          <Field
+            label={t("Scan or type the code on your visitor pass")}
+            htmlFor="survey-code"
+            hint={t("The code looks like ABCD-EFGH-JKLM.")}
+          >
+            <TextInput
+              id="survey-code"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              autoCapitalize="characters"
+            />
           </Field>
           <BigButton type="submit" disabled={!typed.trim()}>
             {t("Start survey")}
@@ -103,10 +138,22 @@ export function SurveyScreen({ presetToken, kiosk }: { presetToken: string | und
   if (gate !== "ok" || !visit) {
     const info =
       gate === "not_found"
-        ? { icon: SearchX, title: t("We could not find that code"), text: t("Check the code on your visitor pass and try again.") }
+        ? {
+            icon: SearchX,
+            title: t("We could not find that code"),
+            text: t("Check the code on your visitor pass and try again."),
+          }
         : gate === "not_complete"
-          ? { icon: Clock, title: t("The survey opens after your service is complete"), text: t("Please come back once the office marks your service complete.") }
-          : { icon: HeartHandshake, title: t("You already answered this survey"), text: t("Thank you for your feedback!") };
+          ? {
+              icon: Clock,
+              title: t("The survey opens after your service is complete"),
+              text: t("Please come back once the office marks your service complete."),
+            }
+          : {
+              icon: HeartHandshake,
+              title: t("You already answered this survey"),
+              text: t("Thank you for your feedback!"),
+            };
     return (
       <div>
         {header}
@@ -127,7 +174,9 @@ export function SurveyScreen({ presetToken, kiosk }: { presetToken: string | und
         onSubmit={(e) => {
           e.preventDefault();
           if (rating === 0 || aware === null) return;
-          const result = run((state, ctx) => submitSurvey(state, { token, rating, ccAware: aware, comment }, ctx));
+          const result = run((state, ctx) =>
+            submitSurvey(state, { token, rating, ccAware: aware, comment }, ctx),
+          );
           if (result === "ok") setSent(rating);
         }}
       >
@@ -158,7 +207,9 @@ export function SurveyScreen({ presetToken, kiosk }: { presetToken: string | und
         </Panel>
         <Panel>
           <fieldset>
-            <legend className="mb-2 text-lg font-bold">2. {t("Do you know about the Citizen's Charter?")}</legend>
+            <legend className="mb-2 text-lg font-bold">
+              2. {t("Do you know about the Citizen's Charter?")}
+            </legend>
             <div className="grid grid-cols-2 gap-2">
               {[true, false].map((v) => (
                 <button

@@ -71,27 +71,27 @@ export const OFFICES: Office[] = [
     map: { x: 10, y: 10, w: 120, h: 95 },
     way: "Turn left at the Front Desk. Records is the first door on your left.",
     services: [
-      svc("service-record", "Request a service record", 20, ["Valid ID", "Request form"], [
-        "service record",
-        "record",
-        "serbisyo",
-      ]),
-      svc("ctc", "Certified true copy of a document", 15, ["Valid ID", "Original document"], [
-        "certified",
-        "true copy",
+      svc(
+        "service-record",
+        "Request a service record",
+        20,
+        ["Valid ID", "Request form"],
+        ["service record", "record", "serbisyo"],
+      ),
+      svc(
         "ctc",
-        "form 137",
-        "diploma",
-        "kopya",
-      ]),
-      svc("doc-receive", "Submit or pick up a document", 10, ["Tracking number or valid ID"], [
-        "submit",
-        "pick up",
-        "pickup",
-        "release",
-        "ipasa",
-        "kunin",
-      ]),
+        "Certified true copy of a document",
+        15,
+        ["Valid ID", "Original document"],
+        ["certified", "true copy", "ctc", "form 137", "diploma", "kopya"],
+      ),
+      svc(
+        "doc-receive",
+        "Submit or pick up a document",
+        10,
+        ["Tracking number or valid ID"],
+        ["submit", "pick up", "pickup", "release", "ipasa", "kunin"],
+      ),
     ],
   },
   {
@@ -108,13 +108,13 @@ export const OFFICES: Office[] = [
     way: "Go straight past the Front Desk. The Cashier window is right across the corridor.",
     services: [
       svc("pay-fee", "Pay a fee", 10, ["Order of payment"], ["pay", "fee", "bayad", "payment"]),
-      svc("claim-check", "Claim a check", 15, ["Valid ID", "Authorization letter if representative"], [
-        "check",
-        "cheque",
-        "claim",
-        "salary",
-        "sweldo",
-      ]),
+      svc(
+        "claim-check",
+        "Claim a check",
+        15,
+        ["Valid ID", "Authorization letter if representative"],
+        ["check", "cheque", "claim", "salary", "sweldo"],
+      ),
     ],
   },
   {
@@ -130,27 +130,27 @@ export const OFFICES: Office[] = [
     map: { x: 270, y: 10, w: 120, h: 95 },
     way: "Turn right at the Front Desk. Personnel is the first door on your left.",
     services: [
-      svc("leave", "File a leave application", 15, ["Leave form (Form 6)", "Supporting papers"], [
+      svc(
         "leave",
-        "bakasyon",
-        "maternity",
-        "sick",
-      ]),
-      svc("coe", "Certificate of employment", 15, ["Valid ID", "Request form"], [
-        "certificate of employment",
+        "File a leave application",
+        15,
+        ["Leave form (Form 6)", "Supporting papers"],
+        ["leave", "bakasyon", "maternity", "sick"],
+      ),
+      svc(
         "coe",
-        "employment",
-        "sertipiko",
-      ]),
-      svc("hiring", "Teacher application and ranking", 30, ["Application folder", "PRC ID"], [
-        "apply",
-        "application",
-        "ranking",
-        "teacher",
-        "trabaho",
-        "job",
+        "Certificate of employment",
+        15,
+        ["Valid ID", "Request form"],
+        ["certificate of employment", "coe", "employment", "sertipiko"],
+      ),
+      svc(
         "hiring",
-      ]),
+        "Teacher application and ranking",
+        30,
+        ["Application folder", "PRC ID"],
+        ["apply", "application", "ranking", "teacher", "trabaho", "job", "hiring"],
+      ),
     ],
   },
   {
@@ -166,16 +166,20 @@ export const OFFICES: Office[] = [
     map: { x: 10, y: 155, w: 120, h: 95 },
     way: "Turn left at the Front Desk. Supply is the first door on your right.",
     services: [
-      svc("property-clearance", "Property clearance", 20, ["Clearance form", "Property card"], [
-        "clearance",
-        "property",
-      ]),
-      svc("supplies", "Request or receive supplies", 20, ["Approved requisition slip"], [
+      svc(
+        "property-clearance",
+        "Property clearance",
+        20,
+        ["Clearance form", "Property card"],
+        ["clearance", "property"],
+      ),
+      svc(
         "supplies",
-        "supply",
-        "requisition",
-        "delivery",
-      ]),
+        "Request or receive supplies",
+        20,
+        ["Approved requisition slip"],
+        ["supplies", "supply", "requisition", "delivery"],
+      ),
     ],
   },
   {
@@ -191,13 +195,20 @@ export const OFFICES: Office[] = [
     map: { x: 270, y: 155, w: 120, h: 95 },
     way: "Turn right at the Front Desk. ICT is the first door on your right, beside the stairs.",
     services: [
-      svc("email-reset", "DepEd email or password reset", 10, ["DepEd ID or valid ID"], [
-        "email",
-        "password",
-        "account",
-        "reset",
-      ]),
-      svc("lis", "LIS and EBEIS support", 20, ["School ID number"], ["lis", "ebeis", "enrolment system"]),
+      svc(
+        "email-reset",
+        "DepEd email or password reset",
+        10,
+        ["DepEd ID or valid ID"],
+        ["email", "password", "account", "reset"],
+      ),
+      svc(
+        "lis",
+        "LIS and EBEIS support",
+        20,
+        ["School ID number"],
+        ["lis", "ebeis", "enrolment system"],
+      ),
     ],
   },
   {
@@ -213,19 +224,20 @@ export const OFFICES: Office[] = [
     map: { x: 10, y: 10, w: 120, h: 95 },
     way: "From the stairs, walk to the far end of the corridor. Accounting is the last door on your right.",
     services: [
-      svc("loan-cert", "Loan or remittance certification", 20, ["Valid ID", "Latest payslip"], [
-        "loan",
-        "gsis",
-        "pag-ibig",
-        "remittance",
-        "utang",
-        "certification",
-      ]),
-      svc("voucher", "Follow up a disbursement voucher", 15, ["Voucher or tracking number"], [
+      svc(
+        "loan-cert",
+        "Loan or remittance certification",
+        20,
+        ["Valid ID", "Latest payslip"],
+        ["loan", "gsis", "pag-ibig", "remittance", "utang", "certification"],
+      ),
+      svc(
         "voucher",
-        "disbursement",
-        "reimbursement",
-      ]),
+        "Follow up a disbursement voucher",
+        15,
+        ["Voucher or tracking number"],
+        ["voucher", "disbursement", "reimbursement"],
+      ),
     ],
   },
   {
@@ -241,16 +253,20 @@ export const OFFICES: Office[] = [
     map: { x: 140, y: 10, w: 120, h: 95 },
     way: "From the stairs, walk along the corridor. Legal is the second door on your right.",
     services: [
-      svc("complaint", "File a complaint", 30, ["Written complaint", "Valid ID"], [
+      svc(
         "complaint",
-        "reklamo",
-        "case",
-      ]),
-      svc("no-pending", "Certificate of no pending case", 15, ["Valid ID", "Request form"], [
-        "no pending case",
-        "pending",
-        "legal clearance",
-      ]),
+        "File a complaint",
+        30,
+        ["Written complaint", "Valid ID"],
+        ["complaint", "reklamo", "case"],
+      ),
+      svc(
+        "no-pending",
+        "Certificate of no pending case",
+        15,
+        ["Valid ID", "Request form"],
+        ["no pending case", "pending", "legal clearance"],
+      ),
     ],
   },
   {
@@ -266,17 +282,20 @@ export const OFFICES: Office[] = [
     map: { x: 270, y: 10, w: 120, h: 95 },
     way: "At the top of the stairs, the SDS/ASDS Office is the first door on your right.",
     services: [
-      svc("meet-sds", "Meet the Superintendent", 30, ["Letter of request"], [
-        "superintendent",
-        "sds",
-        "asds",
-        "meeting",
-      ]),
-      svc("endorsement", "Request an endorsement", 20, ["Letter of request"], [
+      svc(
+        "meet-sds",
+        "Meet the Superintendent",
+        30,
+        ["Letter of request"],
+        ["superintendent", "sds", "asds", "meeting"],
+      ),
+      svc(
         "endorsement",
-        "endorse",
-        "indorsement",
-      ]),
+        "Request an endorsement",
+        20,
+        ["Letter of request"],
+        ["endorsement", "endorse", "indorsement"],
+      ),
     ],
   },
   {
@@ -292,19 +311,20 @@ export const OFFICES: Office[] = [
     map: { x: 10, y: 155, w: 120, h: 95 },
     way: "From the stairs, walk to the far end of the corridor. SGOD is the last door on your left.",
     services: [
-      svc("school-permit", "Private school permit", 30, ["Application letter", "School documents"], [
-        "permit",
-        "private school",
-        "recognition",
-      ]),
-      svc("partnership", "Partnerships and Brigada Eskwela", 20, ["Letter of intent"], [
-        "partner",
+      svc(
+        "school-permit",
+        "Private school permit",
+        30,
+        ["Application letter", "School documents"],
+        ["permit", "private school", "recognition"],
+      ),
+      svc(
         "partnership",
-        "brigada",
-        "donation",
-        "donate",
-        "adopt",
-      ]),
+        "Partnerships and Brigada Eskwela",
+        20,
+        ["Letter of intent"],
+        ["partner", "partnership", "brigada", "donation", "donate", "adopt"],
+      ),
     ],
   },
   {
@@ -320,18 +340,20 @@ export const OFFICES: Office[] = [
     map: { x: 270, y: 155, w: 120, h: 95 },
     way: "At the top of the stairs, CID is the first door on your left.",
     services: [
-      svc("als", "ALS enrolment and records", 20, ["Birth certificate", "Valid ID"], [
+      svc(
         "als",
-        "alternative learning",
-        "enrol",
-        "enroll",
-      ]),
-      svc("learning-resources", "Learning resources and curriculum", 20, ["Letter of request"], [
-        "module",
-        "learning resource",
-        "curriculum",
-        "lrmds",
-      ]),
+        "ALS enrolment and records",
+        20,
+        ["Birth certificate", "Valid ID"],
+        ["als", "alternative learning", "enrol", "enroll"],
+      ),
+      svc(
+        "learning-resources",
+        "Learning resources and curriculum",
+        20,
+        ["Letter of request"],
+        ["module", "learning resource", "curriculum", "lrmds"],
+      ),
     ],
   },
 ];
@@ -469,18 +491,167 @@ export function seed(nowDate: Date): State {
     trail?: [string, string, string, string][];
   };
   const visitRows: VisitRow[] = [
-    { appt: 2, person: 2, office: "cashier", service: "claim-check", date: today, status: "checked_in", inAt: "09:20", serveAt: null, doneAt: null, priority: "none", survey: false },
-    { appt: 3, person: 3, office: "personnel", service: "coe", date: today, status: "being_served", inAt: "09:45", serveAt: "09:55", doneAt: null, priority: "senior", survey: false },
-    { appt: 4, person: 4, office: "accounting", service: "loan-cert", date: today, status: "complete", inAt: "10:15", serveAt: "10:32", doneAt: "10:58", priority: "none", survey: false },
-    { appt: 7, person: 7, office: "sgod", service: "partnership", date: today, status: "no_show", inAt: "08:30", serveAt: null, doneAt: null, priority: "none", survey: false },
-    { appt: null, person: 9, office: "records", service: "ctc", date: today, status: "checked_in", inAt: "09:50", serveAt: null, doneAt: null, priority: "pwd", survey: false },
-    { appt: null, person: 10, office: "cashier", service: "pay-fee", date: today, status: "complete", inAt: "08:20", serveAt: "08:31", doneAt: "08:44", priority: "none", survey: true },
-    { appt: null, person: 11, office: "personnel", service: "leave", date: today, status: "being_served", inAt: "09:05", serveAt: "09:18", doneAt: null, priority: "none", survey: false, trail: [["personnel", "09:18", "09:40", "Leave form checked"]] },
-    { appt: 13, person: 12, office: "records", service: "service-record", date: openDay(-1), status: "complete", inAt: "08:55", serveAt: "09:04", doneAt: "09:26", priority: "none", survey: true },
-    { appt: 14, person: 2, office: "cashier", service: "pay-fee", date: openDay(-2), status: "complete", inAt: "09:50", serveAt: "10:02", doneAt: "10:12", priority: "none", survey: true },
-    { appt: 15, person: 5, office: "personnel", service: "coe", date: openDay(-3), status: "complete", inAt: "13:50", serveAt: "14:05", doneAt: "14:31", priority: "senior", survey: true },
-    { appt: null, person: 6, office: "ict", service: "email-reset", date: openDay(-1), status: "complete", inAt: "10:10", serveAt: "10:16", doneAt: "10:27", priority: "none", survey: true },
-    { appt: null, person: 8, office: "accounting", service: "voucher", date: openDay(-2), status: "complete", inAt: "13:20", serveAt: "13:48", doneAt: "14:15", priority: "none", survey: true, trail: [["accounting", "13:48", "14:02", "Voucher verified"], ["cashier", "14:04", "14:15", "Check released"]] },
+    {
+      appt: 2,
+      person: 2,
+      office: "cashier",
+      service: "claim-check",
+      date: today,
+      status: "checked_in",
+      inAt: "09:20",
+      serveAt: null,
+      doneAt: null,
+      priority: "none",
+      survey: false,
+    },
+    {
+      appt: 3,
+      person: 3,
+      office: "personnel",
+      service: "coe",
+      date: today,
+      status: "being_served",
+      inAt: "09:45",
+      serveAt: "09:55",
+      doneAt: null,
+      priority: "senior",
+      survey: false,
+    },
+    {
+      appt: 4,
+      person: 4,
+      office: "accounting",
+      service: "loan-cert",
+      date: today,
+      status: "complete",
+      inAt: "10:15",
+      serveAt: "10:32",
+      doneAt: "10:58",
+      priority: "none",
+      survey: false,
+    },
+    {
+      appt: 7,
+      person: 7,
+      office: "sgod",
+      service: "partnership",
+      date: today,
+      status: "no_show",
+      inAt: "08:30",
+      serveAt: null,
+      doneAt: null,
+      priority: "none",
+      survey: false,
+    },
+    {
+      appt: null,
+      person: 9,
+      office: "records",
+      service: "ctc",
+      date: today,
+      status: "checked_in",
+      inAt: "09:50",
+      serveAt: null,
+      doneAt: null,
+      priority: "pwd",
+      survey: false,
+    },
+    {
+      appt: null,
+      person: 10,
+      office: "cashier",
+      service: "pay-fee",
+      date: today,
+      status: "complete",
+      inAt: "08:20",
+      serveAt: "08:31",
+      doneAt: "08:44",
+      priority: "none",
+      survey: true,
+    },
+    {
+      appt: null,
+      person: 11,
+      office: "personnel",
+      service: "leave",
+      date: today,
+      status: "being_served",
+      inAt: "09:05",
+      serveAt: "09:18",
+      doneAt: null,
+      priority: "none",
+      survey: false,
+      trail: [["personnel", "09:18", "09:40", "Leave form checked"]],
+    },
+    {
+      appt: 13,
+      person: 12,
+      office: "records",
+      service: "service-record",
+      date: openDay(-1),
+      status: "complete",
+      inAt: "08:55",
+      serveAt: "09:04",
+      doneAt: "09:26",
+      priority: "none",
+      survey: true,
+    },
+    {
+      appt: 14,
+      person: 2,
+      office: "cashier",
+      service: "pay-fee",
+      date: openDay(-2),
+      status: "complete",
+      inAt: "09:50",
+      serveAt: "10:02",
+      doneAt: "10:12",
+      priority: "none",
+      survey: true,
+    },
+    {
+      appt: 15,
+      person: 5,
+      office: "personnel",
+      service: "coe",
+      date: openDay(-3),
+      status: "complete",
+      inAt: "13:50",
+      serveAt: "14:05",
+      doneAt: "14:31",
+      priority: "senior",
+      survey: true,
+    },
+    {
+      appt: null,
+      person: 6,
+      office: "ict",
+      service: "email-reset",
+      date: openDay(-1),
+      status: "complete",
+      inAt: "10:10",
+      serveAt: "10:16",
+      doneAt: "10:27",
+      priority: "none",
+      survey: true,
+    },
+    {
+      appt: null,
+      person: 8,
+      office: "accounting",
+      service: "voucher",
+      date: openDay(-2),
+      status: "complete",
+      inAt: "13:20",
+      serveAt: "13:48",
+      doneAt: "14:15",
+      priority: "none",
+      survey: true,
+      trail: [
+        ["accounting", "13:48", "14:02", "Voucher verified"],
+        ["cashier", "14:04", "14:15", "Check released"],
+      ],
+    },
   ];
   const visits: Visit[] = visitRows.map((v, i) => {
     const appt = v.appt ? appointments[v.appt - 1] : undefined;
@@ -547,7 +718,9 @@ export function seed(nowDate: Date): State {
         surveyId: survey.id,
         officeId: office,
         said: survey.comment,
-        did: done ? "Added a second window during peak hours and posted the updated checklist." : "",
+        did: done
+          ? "Added a second window during peak hours and posted the updated checklist."
+          : "",
         open: !done,
         at: survey.at,
       });
@@ -556,12 +729,37 @@ export function seed(nowDate: Date): State {
 
   // 20 documents across every status.
   const docStatuses: DocStatus[] = [
-    "Received", "Received", "In Transit", "In Transit", "In Transit",
-    "For Action", "For Action", "For Action", "For Action", "For Action",
-    "On Hold", "On Hold", "Completed", "Completed", "Ready for pickup",
-    "Ready for pickup", "Released", "Released", "Archived", "Archived",
+    "Received",
+    "Received",
+    "In Transit",
+    "In Transit",
+    "In Transit",
+    "For Action",
+    "For Action",
+    "For Action",
+    "For Action",
+    "For Action",
+    "On Hold",
+    "On Hold",
+    "Completed",
+    "Completed",
+    "Ready for pickup",
+    "Ready for pickup",
+    "Released",
+    "Released",
+    "Archived",
+    "Archived",
   ];
-  const routeOffices = ["personnel", "accounting", "legal", "sgod", "cid", "cashier", "supply", "sds"];
+  const routeOffices = [
+    "personnel",
+    "accounting",
+    "legal",
+    "sgod",
+    "cid",
+    "cashier",
+    "supply",
+    "sds",
+  ];
   const urgencies: Urgency[] = ["Routine", "Routine", "Urgent", "Rush"];
   const officeName = (id: string) => OFFICES.find((o) => o.id === id)?.name ?? id;
   const documents: Doc[] = docStatuses.map((status, i) => {
@@ -569,16 +767,57 @@ export function seed(nowDate: Date): State {
     const target = routeOffices[i % routeOffices.length] as string;
     const createdAt = at(addDays(today, -(2 + (i % 9))), "09:00") + i * 420000;
     const step = 5 * 3600000;
-    const rank = ["Received", "In Transit", "For Action", "On Hold", "Completed", "Ready for pickup", "Released", "Archived"].indexOf(status);
+    const rank = [
+      "Received",
+      "In Transit",
+      "For Action",
+      "On Hold",
+      "Completed",
+      "Ready for pickup",
+      "Released",
+      "Archived",
+    ].indexOf(status);
     const history: DocEvent[] = [];
-    const add = (n: number, action: string, st: DocStatus, officeId: string, by: string, remarks = "") =>
-      history.push({ at: Math.min(createdAt + n * step, nowDate.getTime() - 60000), by, action, status: st, officeId, remarks });
+    const add = (
+      n: number,
+      action: string,
+      st: DocStatus,
+      officeId: string,
+      by: string,
+      remarks = "",
+    ) =>
+      history.push({
+        at: Math.min(createdAt + n * step, nowDate.getTime() - 60000),
+        by,
+        action,
+        status: st,
+        officeId,
+        remarks,
+      });
     add(0, "Received at Records", "Received", RECORDS_OFFICE, "Records Officer");
-    if (rank >= 1) add(1, `Routed to ${officeName(target)}`, "In Transit", target, "Records Officer");
-    if (rank >= 2) add(2, "Received by office", "For Action", target, `Office Staff · ${officeName(target)}`);
-    if (rank === 3) add(3, "Placed on hold", "On Hold", target, `Office Staff · ${officeName(target)}`, "Waiting for a missing attachment");
-    if (rank >= 4) add(3, "Action completed", "Completed", RECORDS_OFFICE, `Office Staff · ${officeName(target)}`);
-    if (rank >= 5) add(4, "Marked ready for pickup", "Ready for pickup", RECORDS_OFFICE, "Records Officer");
+    if (rank >= 1)
+      add(1, `Routed to ${officeName(target)}`, "In Transit", target, "Records Officer");
+    if (rank >= 2)
+      add(2, "Received by office", "For Action", target, `Office Staff · ${officeName(target)}`);
+    if (rank === 3)
+      add(
+        3,
+        "Placed on hold",
+        "On Hold",
+        target,
+        `Office Staff · ${officeName(target)}`,
+        "Waiting for a missing attachment",
+      );
+    if (rank >= 4)
+      add(
+        3,
+        "Action completed",
+        "Completed",
+        RECORDS_OFFICE,
+        `Office Staff · ${officeName(target)}`,
+      );
+    if (rank >= 5)
+      add(4, "Marked ready for pickup", "Ready for pickup", RECORDS_OFFICE, "Records Officer");
     if (rank >= 6) add(5, "Released to owner", "Released", RECORDS_OFFICE, "Records Officer");
     if (rank >= 7) add(6, "Archived", "Archived", RECORDS_OFFICE, "Records Officer");
     const last = history[history.length - 1];
@@ -590,7 +829,9 @@ export function seed(nowDate: Date): State {
       personId: P((i % 12) + 1),
       fileName: `${subject.toLowerCase().replace(/[^a-z]+/g, "-")}.pdf`,
       type: encoded ? type : "",
-      source: encoded ? pick(["Walk-in client", "Public school", "Private school", "Regional Office"]) : "",
+      source: encoded
+        ? pick(["Walk-in client", "Public school", "Private school", "Regional Office"])
+        : "",
       subject,
       urgency: encoded ? pick(urgencies) : "Routine",
       dueDate: encoded ? addDays(today, (i % 8) - 3) : null,
@@ -603,18 +844,102 @@ export function seed(nowDate: Date): State {
   });
 
   const partners: Partner[] = [
-    { id: "pt1", name: "Mindoro Sunrise Cooperative", sector: "Cooperative", project: "Brigada Eskwela paint and repair drive", received: "120 gallons of paint and 40 volunteers", provided: "Certificate of recognition and site coordination", contact: "", approved: true, isPublic: true },
-    { id: "pt2", name: "Halcon Builders Supply", sector: "Private business", project: "Handwashing stations for 8 elementary schools", received: "8 handwashing stations with installation", provided: "School site assessment", contact: "", approved: true, isPublic: true },
-    { id: "pt3", name: "Oriental Seas Foundation", sector: "Non-government organization", project: "Reading corners for Grade 1 to 3", received: "1,500 storybooks and 12 shelves", provided: "Teacher training venue", contact: "", approved: true, isPublic: true },
-    { id: "pt4", name: "TechBridge Mindoro", sector: "Private business", project: "Refurbished computers for ALS centers", received: "25 refurbished desktop computers", provided: "ICT Unit technical check and deployment", contact: "", approved: true, isPublic: true },
-    { id: "pt5", name: "Baco-Calapan Alumni Circle", sector: "Alumni group", project: "School garden starter kits", received: "Seedlings and tools for 10 schools", provided: "Gulayan sa Paaralan coordination", contact: "", approved: true, isPublic: false },
-    { id: "pt6", name: "Lakbay Aral Transport Group", sector: "Private business", project: "Free rides for division athletic meet delegates", received: "Proposed: 6 vans for 3 days", provided: "Proposed: event acknowledgment", contact: "0917 555 0199", approved: false, isPublic: false },
+    {
+      id: "pt1",
+      name: "Mindoro Sunrise Cooperative",
+      sector: "Cooperative",
+      project: "Brigada Eskwela paint and repair drive",
+      received: "120 gallons of paint and 40 volunteers",
+      provided: "Certificate of recognition and site coordination",
+      contact: "",
+      approved: true,
+      isPublic: true,
+    },
+    {
+      id: "pt2",
+      name: "Halcon Builders Supply",
+      sector: "Private business",
+      project: "Handwashing stations for 8 elementary schools",
+      received: "8 handwashing stations with installation",
+      provided: "School site assessment",
+      contact: "",
+      approved: true,
+      isPublic: true,
+    },
+    {
+      id: "pt3",
+      name: "Oriental Seas Foundation",
+      sector: "Non-government organization",
+      project: "Reading corners for Grade 1 to 3",
+      received: "1,500 storybooks and 12 shelves",
+      provided: "Teacher training venue",
+      contact: "",
+      approved: true,
+      isPublic: true,
+    },
+    {
+      id: "pt4",
+      name: "TechBridge Mindoro",
+      sector: "Private business",
+      project: "Refurbished computers for ALS centers",
+      received: "25 refurbished desktop computers",
+      provided: "ICT Unit technical check and deployment",
+      contact: "",
+      approved: true,
+      isPublic: true,
+    },
+    {
+      id: "pt5",
+      name: "Baco-Calapan Alumni Circle",
+      sector: "Alumni group",
+      project: "School garden starter kits",
+      received: "Seedlings and tools for 10 schools",
+      provided: "Gulayan sa Paaralan coordination",
+      contact: "",
+      approved: true,
+      isPublic: false,
+    },
+    {
+      id: "pt6",
+      name: "Lakbay Aral Transport Group",
+      sector: "Private business",
+      project: "Free rides for division athletic meet delegates",
+      received: "Proposed: 6 vans for 3 days",
+      provided: "Proposed: event acknowledgment",
+      contact: "0917 555 0199",
+      approved: false,
+      isPublic: false,
+    },
   ];
 
   const notifications: Notice[] = [
-    { id: "n1", at: at(today, "08:00"), personId: "p1", channel: "in-app", title: "Booking confirmed", body: `Your booking ${appointments[0]?.ref ?? ""} at the Records Section is confirmed.`, read: false },
-    { id: "n2", at: at(addDays(today, -1), "15:10"), personId: "p3", channel: "in-app", title: "Ready for pickup", body: `Document ${documents[14]?.tracking ?? ""} is ready for pickup at the Records Section.`, read: true },
-    { id: "n3", at: at(addDays(today, -1), "15:10"), personId: "p3", channel: "sms", title: "Ready for pickup", body: `SDO Calapan: Document ${documents[14]?.tracking ?? ""} is ready for pickup. Bring a valid ID.`, read: true },
+    {
+      id: "n1",
+      at: at(today, "08:00"),
+      personId: "p1",
+      channel: "in-app",
+      title: "Booking confirmed",
+      body: `Your booking ${appointments[0]?.ref ?? ""} at the Records Section is confirmed.`,
+      read: false,
+    },
+    {
+      id: "n2",
+      at: at(addDays(today, -1), "15:10"),
+      personId: "p3",
+      channel: "in-app",
+      title: "Ready for pickup",
+      body: `Document ${documents[14]?.tracking ?? ""} is ready for pickup at the Records Section.`,
+      read: true,
+    },
+    {
+      id: "n3",
+      at: at(addDays(today, -1), "15:10"),
+      personId: "p3",
+      channel: "sms",
+      title: "Ready for pickup",
+      body: `SDO Calapan: Document ${documents[14]?.tracking ?? ""} is ready for pickup. Bring a valid ID.`,
+      read: true,
+    },
   ];
 
   return {
@@ -629,7 +954,14 @@ export function seed(nowDate: Date): State {
     holidays,
     notifications,
     audit: [
-      { id: "a1", at: nowDate.getTime(), actor: "System", action: "Demo data loaded", entity: "system", detail: "Dummy data only. No real personal data." },
+      {
+        id: "a1",
+        at: nowDate.getTime(),
+        actor: "System",
+        action: "Demo data loaded",
+        entity: "system",
+        detail: "Dummy data only. No real personal data.",
+      },
     ],
     seq: 100,
     apptSeq: appointments.length + 1,

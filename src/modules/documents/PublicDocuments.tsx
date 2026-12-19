@@ -7,7 +7,15 @@ import { useApp } from "@/lib/store";
 import type { Doc } from "@/lib/types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { QrCode } from "@/modules/shared/QrCode";
-import { BigButton, EmptyState, Field, PageHeader, Panel, StatusPill, TextInput } from "@/modules/shared/ui";
+import {
+  BigButton,
+  EmptyState,
+  Field,
+  PageHeader,
+  Panel,
+  StatusPill,
+  TextInput,
+} from "@/modules/shared/ui";
 
 export function PublicDocuments({ presetTrack }: { presetTrack: string | undefined }) {
   const { s, t, lang, me, run } = useApp();
@@ -34,7 +42,10 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
 
   return (
     <div>
-      <PageHeader title={t("Documents")} subtitle={t("Track a document or submit a new one. No account needed.")} />
+      <PageHeader
+        title={t("Documents")}
+        subtitle={t("Track a document or submit a new one. No account needed.")}
+      />
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="mb-4 grid h-auto w-full grid-cols-2 rounded-xl p-1">
           <TabsTrigger value="track" className="min-h-11 rounded-lg text-base font-bold">
@@ -54,7 +65,13 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
             }}
           >
             <Field label={t("Tracking number")} htmlFor="tracking">
-              <TextInput id="tracking" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="SDOC-2026-IN-000123" autoCapitalize="characters" />
+              <TextInput
+                id="tracking"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="SDOC-2026-IN-000123"
+                autoCapitalize="characters"
+              />
             </Field>
             <BigButton type="submit">
               <FileSearch aria-hidden /> {t("Track")}
@@ -62,7 +79,11 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
           </form>
 
           {asked && !result && (
-            <EmptyState icon={SearchX} title={t("We could not find that tracking number")} text={t("Check the number on your receipt. It looks like SDOC-2026-IN-000123.")} />
+            <EmptyState
+              icon={SearchX}
+              title={t("We could not find that tracking number")}
+              text={t("Check the number on your receipt. It looks like SDOC-2026-IN-000123.")}
+            />
           )}
           {result && (
             <Panel className="grid gap-2" aria-live="polite">
@@ -76,10 +97,16 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
               <p className="text-base text-muted-foreground">
                 {t("Last update")}: {fmtDateTime(result.updatedAt, lang)}
               </p>
-              <p className="text-sm text-muted-foreground">{t("For privacy, the tracker shows only the status and current office, never the content.")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t(
+                  "For privacy, the tracker shows only the status and current office, never the content.",
+                )}
+              </p>
             </Panel>
           )}
-          {!asked && mine.length === 0 && <EmptyState icon={FileSearch} title={t("Enter a tracking number to see its status")} />}
+          {!asked && mine.length === 0 && (
+            <EmptyState icon={FileSearch} title={t("Enter a tracking number to see its status")} />
+          )}
 
           {mine.length > 0 && (
             <Panel>
@@ -87,7 +114,11 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
               <ul className="grid gap-2">
                 {mine.map((d) => (
                   <li key={d.id}>
-                    <button type="button" onClick={() => track(d.tracking)} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border-2 border-border p-3 text-left focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring">
+                    <button
+                      type="button"
+                      onClick={() => track(d.tracking)}
+                      className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border-2 border-border p-3 text-left focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+                    >
                       <span className="truncate font-mono text-base font-bold">{d.tracking}</span>
                       <StatusPill status={d.status} />
                     </button>
@@ -101,13 +132,26 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
         <TabsContent value="submit">
           {made ? (
             <Panel className="grid justify-items-center gap-3 text-center">
-              <p className="text-lg font-bold">{t("Document received. Keep this tracking number.")}</p>
+              <p className="text-lg font-bold">
+                {t("Document received. Keep this tracking number.")}
+              </p>
               <p className="font-mono text-2xl font-bold text-primary">{made.tracking}</p>
               <QrCode token={made.token} label={t("QR code for {ref}", { ref: made.tracking })} />
-              <p className="text-base text-muted-foreground">{t("Bring the paper copy to the Records Section and show this code.")}</p>
+              <p className="text-base text-muted-foreground">
+                {t("Bring the paper copy to the Records Section and show this code.")}
+              </p>
               <div className="flex flex-wrap justify-center gap-3">
-                <BigButton onClick={() => track(made.tracking)}>{t("Track this document")}</BigButton>
-                <BigButton variant="outline" onClick={() => { setMade(null); setSubject(""); setFileName(""); }}>
+                <BigButton onClick={() => track(made.tracking)}>
+                  {t("Track this document")}
+                </BigButton>
+                <BigButton
+                  variant="outline"
+                  onClick={() => {
+                    setMade(null);
+                    setSubject("");
+                    setFileName("");
+                  }}
+                >
                   {t("Submit another")}
                 </BigButton>
               </div>
@@ -117,11 +161,28 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
               className="grid gap-4"
               onSubmit={(e) => {
                 e.preventDefault();
-                const doc = run((state, ctx) => submitDocument(state, { name: known?.name ?? name, phone: known?.phone ?? phone, email: known?.email ?? email, subject, fileName }, ctx));
+                const doc = run((state, ctx) =>
+                  submitDocument(
+                    state,
+                    {
+                      name: known?.name ?? name,
+                      phone: known?.phone ?? phone,
+                      email: known?.email ?? email,
+                      subject,
+                      fileName,
+                    },
+                    ctx,
+                  ),
+                );
                 if (doc) {
                   setMade(doc);
                   setError("");
-                } else setError(t("Please enter your name, a phone number or email, and what the document is about."));
+                } else
+                  setError(
+                    t(
+                      "Please enter your name, a phone number or email, and what the document is about.",
+                    ),
+                  );
               }}
             >
               <Panel className="grid gap-4">
@@ -134,26 +195,58 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
                 ) : (
                   <>
                     <Field label={t("Mobile number")} htmlFor="d-phone">
-                      <TextInput id="d-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="09XX XXX XXXX" />
+                      <TextInput
+                        id="d-phone"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="09XX XXX XXXX"
+                      />
                     </Field>
                     {known ? (
-                      <p className="rounded-xl bg-success p-3 text-base font-bold text-success-foreground">{t("Welcome back! We already have your details, so there is nothing more to type.")}</p>
+                      <p className="rounded-xl bg-success p-3 text-base font-bold text-success-foreground">
+                        {t(
+                          "Welcome back! We already have your details, so there is nothing more to type.",
+                        )}
+                      </p>
                     ) : (
                       <>
                         <Field label={t("Full name")} htmlFor="d-name">
-                          <TextInput id="d-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+                          <TextInput
+                            id="d-name"
+                            autoComplete="name"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                          />
                         </Field>
                         <Field label={t("Email (optional)")} htmlFor="d-email">
-                          <TextInput id="d-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                          <TextInput
+                            id="d-email"
+                            type="email"
+                            autoComplete="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                          />
                         </Field>
                       </>
                     )}
                   </>
                 )}
                 <Field label={t("What is the document about?")} htmlFor="d-subject">
-                  <TextInput id="d-subject" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={t("e.g. Request for service record")} />
+                  <TextInput
+                    id="d-subject"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder={t("e.g. Request for service record")}
+                  />
                 </Field>
-                <Field label={t("File (optional)")} htmlFor="d-file" hint={t("Demo only: the file name is noted, the file itself is not uploaded.")}>
+                <Field
+                  label={t("File (optional)")}
+                  htmlFor="d-file"
+                  hint={t("Demo only: the file name is noted, the file itself is not uploaded.")}
+                >
                   <input
                     id="d-file"
                     type="file"
@@ -162,7 +255,14 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
                   />
                 </Field>
               </Panel>
-              {error && <p role="alert" className="rounded-xl bg-destructive p-3 text-base font-bold text-destructive-foreground">{error}</p>}
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-xl bg-destructive p-3 text-base font-bold text-destructive-foreground"
+                >
+                  {error}
+                </p>
+              )}
               <BigButton type="submit">
                 <Send aria-hidden /> {t("Submit document")}
               </BigButton>

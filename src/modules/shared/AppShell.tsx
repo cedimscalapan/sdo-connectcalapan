@@ -1,8 +1,28 @@
 import { Link, useRouterState, useSearch, type LinkProps } from "@tanstack/react-router";
-import { Building2, CalendarPlus, FileSearch, FileText, Home, Inbox, LayoutDashboard, LifeBuoy, MapPinned, QrCode, UserRound, type LucideIcon } from "lucide-react";
+import {
+  Building2,
+  CalendarPlus,
+  FileSearch,
+  FileText,
+  Home,
+  Inbox,
+  LayoutDashboard,
+  LifeBuoy,
+  MapPinned,
+  QrCode,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { ROLE_LABEL, useApp } from "@/lib/store";
 import type { Role } from "@/lib/types";
 
@@ -10,7 +30,14 @@ export function Logo() {
   return (
     <svg viewBox="0 0 64 64" className="size-10 shrink-0" aria-hidden>
       <rect width="64" height="64" rx="16" className="fill-primary" />
-      <path d="M20 44 32 20l12 24" fill="none" className="stroke-primary-foreground" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M20 44 32 20l12 24"
+        fill="none"
+        className="stroke-primary-foreground"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
       <circle cx="32" cy="20" r="8" className="fill-accent" />
       <circle cx="20" cy="44" r="6" className="fill-primary-foreground" />
       <circle cx="44" cy="44" r="6" className="fill-primary-foreground" />
@@ -56,21 +83,37 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const search = useSearch({ strict: false });
   const kiosk = pathname === "/survey" && search.kiosk === true;
-  const menu = [...MENUS[session.role], ...(me ? [{ to: "/account", label: "My account", icon: UserRound } satisfies MenuItem] : [])];
-  const unread = me ? s.notifications.filter((n) => n.personId === me.id && !n.read && n.channel === "in-app").length : 0;
+  const menu = [
+    ...MENUS[session.role],
+    ...(me ? [{ to: "/account", label: "My account", icon: UserRound } satisfies MenuItem] : []),
+  ];
+  const unread = me
+    ? s.notifications.filter((n) => n.personId === me.id && !n.read && n.channel === "in-app")
+        .length
+    : 0;
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:font-bold focus:text-accent-foreground">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:font-bold focus:text-accent-foreground"
+      >
         {t("Skip to content")}
       </a>
       <header className="border-b-4 border-accent bg-primary text-primary-foreground print:hidden">
         <div className="mx-auto grid w-full max-w-4xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-3">
-          <Link to="/" className="flex min-w-0 items-center gap-2 rounded-lg focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent">
+          <Link
+            to="/"
+            className="flex min-w-0 items-center gap-2 rounded-lg focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent"
+          >
             <Logo />
             <span className="min-w-0">
-              <span className="block truncate text-lg font-bold leading-tight">SDO-ConnectCalapan</span>
-              <span className="block truncate text-sm opacity-90">{t("DepEd Schools Division Office · Calapan City")}</span>
+              <span className="block truncate text-lg font-bold leading-tight">
+                SDO-ConnectCalapan
+              </span>
+              <span className="block truncate text-sm opacity-90">
+                {t("DepEd Schools Division Office · Calapan City")}
+              </span>
             </span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
@@ -80,8 +123,24 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-label={t("Switch language")}
               className="flex h-10 items-center rounded-full border-2 border-primary-foreground/60 text-sm font-bold focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent"
             >
-              <span className={lang === "en" ? "rounded-full bg-accent px-2.5 py-1.5 text-accent-foreground" : "px-2.5 py-1.5"}>EN</span>
-              <span className={lang === "fil" ? "rounded-full bg-accent px-2.5 py-1.5 text-accent-foreground" : "px-2.5 py-1.5"}>FIL</span>
+              <span
+                className={
+                  lang === "en"
+                    ? "rounded-full bg-accent px-2.5 py-1.5 text-accent-foreground"
+                    : "px-2.5 py-1.5"
+                }
+              >
+                EN
+              </span>
+              <span
+                className={
+                  lang === "fil"
+                    ? "rounded-full bg-accent px-2.5 py-1.5 text-accent-foreground"
+                    : "px-2.5 py-1.5"
+                }
+              >
+                FIL
+              </span>
             </button>
           </div>
         </div>
@@ -91,7 +150,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               {t("Role")}: <strong>{t(ROLE_LABEL[session.role])}</strong>
               {session.role === "public" && <> · {me ? me.name : t("Guest")}</>}
             </span>
-            <Link to="/login" className="ml-auto shrink-0 rounded-full bg-primary-foreground px-3 py-1 font-bold text-primary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent">
+            <Link
+              to="/login"
+              className="ml-auto shrink-0 rounded-full bg-primary-foreground px-3 py-1 font-bold text-primary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent"
+            >
               {t("Switch role")}
             </Link>
           </div>
@@ -111,7 +173,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <item.icon className="size-5" aria-hidden />
                   {t(item.label)}
                   {item.to === "/account" && unread > 0 && (
-                    <span className="rounded-full bg-accent px-1.5 text-sm text-accent-foreground">{unread}</span>
+                    <span className="rounded-full bg-accent px-1.5 text-sm text-accent-foreground">
+                      {unread}
+                    </span>
                   )}
                 </Link>
               </li>
@@ -139,7 +203,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             </>
           )}
-          <p className="w-full text-sm text-muted-foreground">{t("Demo prototype. All names and records are dummy data.")}</p>
+          <p className="w-full text-sm text-muted-foreground">
+            {t("Demo prototype. All names and records are dummy data.")}
+          </p>
         </div>
       </footer>
 
@@ -163,7 +229,9 @@ function HelpButton() {
       <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl">{t("Need help?")}</DialogTitle>
-          <DialogDescription className="text-base text-foreground">{t("You can always get help from a person.")}</DialogDescription>
+          <DialogDescription className="text-base text-foreground">
+            {t("You can always get help from a person.")}
+          </DialogDescription>
         </DialogHeader>
         <ul className="grid gap-3 text-base">
           <li className="rounded-xl bg-secondary p-3">

@@ -15,7 +15,12 @@ export function PaperFormScreen() {
   return (
     <div>
       <div className="print:hidden">
-        <PageHeader title={t("Paper fallback form")} subtitle={t("Print this form, fill it in by hand, and give it to the Front Desk. Staff will encode it for you.")} />
+        <PageHeader
+          title={t("Paper fallback form")}
+          subtitle={t(
+            "Print this form, fill it in by hand, and give it to the Front Desk. Staff will encode it for you.",
+          )}
+        />
         <div className="mb-4">
           <PrintButton label={t("Print this form")} />
         </div>
@@ -27,11 +32,17 @@ export function PaperFormScreen() {
           <p className="mt-1 text-lg font-bold">{t("Visit and document form")}</p>
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-base">
-          {["Book a visit", "Walk-in check-in", "Submit a document", "Follow up a document"].map((x) => (
-            <span key={x} className="flex items-center gap-2">
-              <span className="inline-block size-5 rounded border-2 border-foreground" aria-hidden /> {t(x)}
-            </span>
-          ))}
+          {["Book a visit", "Walk-in check-in", "Submit a document", "Follow up a document"].map(
+            (x) => (
+              <span key={x} className="flex items-center gap-2">
+                <span
+                  className="inline-block size-5 rounded border-2 border-foreground"
+                  aria-hidden
+                />{" "}
+                {t(x)}
+              </span>
+            ),
+          )}
         </div>
         {LINES.map(([label, rows]) => (
           <div key={label}>
@@ -45,13 +56,22 @@ export function PaperFormScreen() {
           <strong>{t("Priority lane")}:</strong>
           {["Senior citizen", "PWD", "Pregnant"].map((x) => (
             <span key={x} className="flex items-center gap-2">
-              <span className="inline-block size-5 rounded border-2 border-foreground" aria-hidden /> {t(x)}
+              <span
+                className="inline-block size-5 rounded border-2 border-foreground"
+                aria-hidden
+              />{" "}
+              {t(x)}
             </span>
           ))}
         </div>
         <p className="flex items-start gap-2 text-base">
-          <span className="mt-0.5 inline-block size-5 shrink-0 rounded border-2 border-foreground" aria-hidden />
-          {t("I agree that SDO Calapan may use these details to manage my visit, under the Data Privacy Act of 2012.")}
+          <span
+            className="mt-0.5 inline-block size-5 shrink-0 rounded border-2 border-foreground"
+            aria-hidden
+          />
+          {t(
+            "I agree that SDO Calapan may use these details to manage my visit, under the Data Privacy Act of 2012.",
+          )}
         </p>
         <div className="grid grid-cols-2 gap-6">
           <div>
@@ -63,7 +83,9 @@ export function PaperFormScreen() {
             <p className="text-sm">{t("Date")}</p>
           </div>
         </div>
-        <p className="border-t-2 border-dashed border-foreground pt-3 text-sm">{t("For staff: reference or tracking number")} ______________________</p>
+        <p className="border-t-2 border-dashed border-foreground pt-3 text-sm">
+          {t("For staff: reference or tracking number")} ______________________
+        </p>
       </Panel>
     </div>
   );

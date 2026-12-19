@@ -31,20 +31,36 @@ export function DirectoryScreen({ presetOffice }: { presetOffice: string | undef
 
   return (
     <div className="grid gap-4">
-      <PageHeader title={t("Find an office")} subtitle={t("Search by what you need, or tap an office on the map.")} />
+      <PageHeader
+        title={t("Find an office")}
+        subtitle={t("Search by what you need, or tap an office on the map.")}
+      />
 
       <div>
         <label htmlFor="need" className="mb-1.5 block text-base font-bold">
           {t("What do you need?")}
         </label>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-3.5 size-5 text-muted-foreground" aria-hidden />
-          <TextInput id="need" className="pl-10" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Where do I request a service record?")} />
+          <Search
+            className="pointer-events-none absolute left-3 top-3.5 size-5 text-muted-foreground"
+            aria-hidden
+          />
+          <TextInput
+            id="need"
+            className="pl-10"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("Where do I request a service record?")}
+          />
         </div>
       </div>
 
       {query.trim() !== "" && hits.length === 0 && (
-        <EmptyState icon={SearchX} title={t("We could not match that to an office")} text={t("Try a simpler word like \"leave\", \"check\" or \"email\", or ask the Front Desk.")} />
+        <EmptyState
+          icon={SearchX}
+          title={t("We could not match that to an office")}
+          text={t('Try a simpler word like "leave", "check" or "email", or ask the Front Desk.')}
+        />
       )}
       {hits.length > 0 && (
         <ul className="grid gap-2" aria-live="polite">
@@ -57,7 +73,8 @@ export function DirectoryScreen({ presetOffice }: { presetOffice: string | undef
               >
                 <span className="block text-lg font-bold">{h.serviceName}</span>
                 <span className="block text-base text-primary">
-                  {h.office.name} · {t("Floor {floor}, Room {room}", { floor: h.office.floor, room: h.office.room })}
+                  {h.office.name} ·{" "}
+                  {t("Floor {floor}, Room {room}", { floor: h.office.floor, room: h.office.room })}
                 </span>
               </button>
             </li>
@@ -85,14 +102,17 @@ export function DirectoryScreen({ presetOffice }: { presetOffice: string | undef
         <Panel className="grid gap-3" aria-live="polite">
           <div>
             <h2 className="text-2xl font-bold">{office.name}</h2>
-            <p className="text-base text-primary">{t("Floor {floor}, Room {room}", { floor: office.floor, room: office.room })}</p>
+            <p className="text-base text-primary">
+              {t("Floor {floor}, Room {room}", { floor: office.floor, room: office.room })}
+            </p>
           </div>
           <dl className="grid gap-x-4 gap-y-1 text-base sm:grid-cols-[auto_minmax(0,1fr)]">
             <dt className="font-bold">{t("Head")}</dt>
             <dd>{office.head}</dd>
             <dt className="font-bold">{t("Hours")}</dt>
             <dd>
-              {t("Monday to Friday")}, {fmtClock(office.open, lang)} – {fmtClock(office.close, lang)}
+              {t("Monday to Friday")}, {fmtClock(office.open, lang)} –{" "}
+              {fmtClock(office.close, lang)}
             </dd>
             <dt className="font-bold">{t("Contact")}</dt>
             <dd>

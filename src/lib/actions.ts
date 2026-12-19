@@ -45,7 +45,11 @@ function log(s: State, ctx: Ctx, action: string, entity: string, detail: string)
   };
 }
 
-function notify(s: State, ctx: Ctx, n: Pick<Notice, "personId" | "channel" | "title" | "body">): State {
+function notify(
+  s: State,
+  ctx: Ctx,
+  n: Pick<Notice, "personId" | "channel" | "title" | "body">,
+): State {
   return {
     ...s,
     seq: s.seq + 1,
@@ -53,11 +57,16 @@ function notify(s: State, ctx: Ctx, n: Pick<Notice, "personId" | "channel" | "ti
   };
 }
 
-export const officeOf = (s: State, id: string): Office | undefined => s.offices.find((o) => o.id === id);
+export const officeOf = (s: State, id: string): Office | undefined =>
+  s.offices.find((o) => o.id === id);
 export const officeName = (s: State, id: string) => officeOf(s, id)?.name ?? id;
-export const personOf = (s: State, id: string): Person | undefined => s.people.find((p) => p.id === id);
-export const serviceOf = (s: State, officeId: string, serviceId: string | null): Service | undefined =>
-  officeOf(s, officeId)?.services.find((x) => x.id === serviceId);
+export const personOf = (s: State, id: string): Person | undefined =>
+  s.people.find((p) => p.id === id);
+export const serviceOf = (
+  s: State,
+  officeId: string,
+  serviceId: string | null,
+): Service | undefined => officeOf(s, officeId)?.services.find((x) => x.id === serviceId);
 
 /* ---------- People: never ask for the same data twice ---------- */
 
@@ -67,12 +76,19 @@ export function matchPerson(s: State, phone: string, email: string): Person | nu
   const d = digits(phone);
   const e = email.trim().toLowerCase();
   return (
-    s.people.find((p) => (d.length >= 7 && digits(p.phone) === d) || (e !== "" && p.email.toLowerCase() === e)) ??
-    null
+    s.people.find(
+      (p) => (d.length >= 7 && digits(p.phone) === d) || (e !== "" && p.email.toLowerCase() === e),
+    ) ?? null
   );
 }
 
-function upsertPerson(s: State, name: string, phone: string, email: string, officeId: string | null): [State, Person] {
+function upsertPerson(
+  s: State,
+  name: string,
+  phone: string,
+  email: string,
+  officeId: string | null,
+): [State, Person] {
   const found = matchPerson(s, phone, email);
   if (found) {
     const next: Person = {
@@ -96,7 +112,10 @@ function upsertPerson(s: State, name: string, phone: string, email: string, offi
 
 /* ---------- Booking: office hours and blackout dates ---------- */
 
-export function closedReason(s: State, date: string): { kind: "weekend" | "holiday"; name: string } | null {
+export function closedReason(
+  s: State,
+  date: string,
+): { kind: "weekend" | "holiday"; name: string } | null {
   const holiday = s.holidays.find((h) => h.date === date);
   if (holiday) return { kind: "holiday", name: holiday.name };
   const dow = parseYmd(date).getDay();
@@ -127,7 +146,11 @@ export function slotsFor(s: State, officeId: string, date: string, now: number):
   return slots;
 }
 
-export function nextFreeSlot(s: State, officeId: string, now: number): { date: string; time: string } | null {
+export function nextFreeSlot(
+  s: State,
+  officeId: string,
+  now: number,
+): { date: string; time: string } | null {
   let date = ymd(new Date(now));
   for (let i = 0; i < 45; i++) {
     const free = slotsFor(s, officeId, date, now).find((x) => x.free);
@@ -149,8 +172,7 @@ export interface BookInput {
   consent: boolean;
 }
 export type BookResult =
-  | { ok: true; appointment: Appointment }
-  | { ok: false; reason: "consent" | "details" | "slot" };
+  { ok: true; appointment: Appointment } | { ok: false; reason: "consent" | "details" | "slot" };
 
 export function bookAppointment(s: State, input: BookInput, ctx: Ctx): Out<BookResult> {
   if (!input.consent) return { state: s, result: { ok: false, reason: "consent" } };
@@ -172,12 +194,28 @@ export function bookAppointment(s: State, input: BookInput, ctx: Ctx): Out<BookR
     priority: input.priority,
     createdAt: ctx.now,
   };
-  let next: State = { ...s1, seq: s1.seq + 1, apptSeq: s1.apptSeq + 1, appointments: [...s1.appointments, appointment] };
-  next = log(next, ctx, "Booked appointment", appointment.ref, `${officeName(next, input.officeId)} · ${input.date} ${input.time}`);
+  let next: State = {
+    ...s1,
+    seq: s1.seq + 1,
+    apptSeq: s1.apptSeq + 1,
+    appointments: [...s1.appointments, appointment],
+  };
+  next = log(
+    next,
+    ctx,
+    "Booked appointment",
+    appointment.ref,
+    `${officeName(next, input.officeId)} · ${input.date} ${input.time}`,
+  );
   return { state: next, result: { ok: true, appointment } };
 }
 
-export function setAppointmentStatus(s: State, id: string, status: "confirmed" | "declined", ctx: Ctx): Out<boolean> {
+export function setAppointmentStatus(
+  s: State,
+  id: string,
+  status: "confirmed" | "declined",
+  ctx: Ctx,
+): Out<boolean> {
   const appt = s.appointments.find((a) => a.id === id);
   if (!appt) return { state: s, result: false };
   let next: State = { ...s, appointments: up(s.appointments, id, (a) => ({ ...a, status })) };
@@ -190,11 +228,23 @@ export function setAppointmentStatus(s: State, id: string, status: "confirmed" |
         ? `Your booking ${appt.ref} at ${officeName(s, appt.officeId)} is confirmed.`
         : `Your booking ${appt.ref} at ${officeName(s, appt.officeId)} was declined. Please book another time.`,
   });
-  next = log(next, ctx, status === "confirmed" ? "Confirmed booking" : "Declined booking", appt.ref, officeName(s, appt.officeId));
+  next = log(
+    next,
+    ctx,
+    status === "confirmed" ? "Confirmed booking" : "Declined booking",
+    appt.ref,
+    officeName(s, appt.officeId),
+  );
   return { state: next, result: true };
 }
 
-export function rescheduleAppointment(s: State, id: string, date: string, time: string, ctx: Ctx): Out<boolean> {
+export function rescheduleAppointment(
+  s: State,
+  id: string,
+  date: string,
+  time: string,
+  ctx: Ctx,
+): Out<boolean> {
   const appt = s.appointments.find((a) => a.id === id);
   if (!appt) return { state: s, result: false };
   const slot = slotsFor(s, appt.officeId, date, ctx.now).find((x) => x.time === time);
@@ -215,7 +265,12 @@ export function rescheduleAppointment(s: State, id: string, date: string, time: 
 
 /* ---------- Visits: check-in, service, completion ---------- */
 
-function newVisit(s: State, ctx: Ctx, v: Pick<Visit, "token" | "personId" | "appointmentId" | "officeId" | "serviceId" | "priority">, status: VisitStatus): Visit {
+function newVisit(
+  s: State,
+  ctx: Ctx,
+  v: Pick<Visit, "token" | "personId" | "appointmentId" | "officeId" | "serviceId" | "priority">,
+  status: VisitStatus,
+): Visit {
   return {
     ...v,
     id: `v${s.seq}`,
@@ -232,7 +287,12 @@ function newVisit(s: State, ctx: Ctx, v: Pick<Visit, "token" | "personId" | "app
 }
 
 /** One scan or tap at the entrance. Checking in twice returns the same visit. */
-export function checkInAppointment(s: State, appointmentId: string, priority: Priority, ctx: Ctx): Out<Visit | null> {
+export function checkInAppointment(
+  s: State,
+  appointmentId: string,
+  priority: Priority,
+  ctx: Ctx,
+): Out<Visit | null> {
   const existing = s.visits.find((v) => v.appointmentId === appointmentId);
   if (existing) return { state: s, result: existing };
   const appt = s.appointments.find((a) => a.id === appointmentId);
@@ -240,14 +300,25 @@ export function checkInAppointment(s: State, appointmentId: string, priority: Pr
   const visit = newVisit(
     s,
     ctx,
-    { token: appt.token, personId: appt.personId, appointmentId, officeId: appt.officeId, serviceId: appt.serviceId, priority },
+    {
+      token: appt.token,
+      personId: appt.personId,
+      appointmentId,
+      officeId: appt.officeId,
+      serviceId: appt.serviceId,
+      priority,
+    },
     "checked_in",
   );
   let next: State = {
     ...s,
     seq: s.seq + 1,
     visits: [...s.visits, visit],
-    appointments: up(s.appointments, appointmentId, (a) => ({ ...a, status: "confirmed", priority })),
+    appointments: up(s.appointments, appointmentId, (a) => ({
+      ...a,
+      status: "confirmed",
+      priority,
+    })),
   };
   next = log(next, ctx, "Checked in visitor", appt.ref, officeName(s, appt.officeId));
   return { state: next, result: visit };
@@ -267,7 +338,14 @@ export function checkInWalkIn(s: State, input: WalkInInput, ctx: Ctx): Out<Visit
   const visit = newVisit(
     s1,
     ctx,
-    { token: ctx.token, personId: person.id, appointmentId: null, officeId: input.officeId, serviceId: input.serviceId, priority: input.priority },
+    {
+      token: ctx.token,
+      personId: person.id,
+      appointmentId: null,
+      officeId: input.officeId,
+      serviceId: input.serviceId,
+      priority: input.priority,
+    },
     "checked_in",
   );
   let next: State = { ...s1, seq: s1.seq + 1, visits: [...s1.visits, visit] };
@@ -277,11 +355,19 @@ export function checkInWalkIn(s: State, input: WalkInInput, ctx: Ctx): Out<Visit
 
 export function markNoShow(s: State, appointmentId: string, ctx: Ctx): Out<boolean> {
   const appt = s.appointments.find((a) => a.id === appointmentId);
-  if (!appt || s.visits.some((v) => v.appointmentId === appointmentId)) return { state: s, result: false };
+  if (!appt || s.visits.some((v) => v.appointmentId === appointmentId))
+    return { state: s, result: false };
   const visit = newVisit(
     s,
     ctx,
-    { token: appt.token, personId: appt.personId, appointmentId, officeId: appt.officeId, serviceId: appt.serviceId, priority: appt.priority },
+    {
+      token: appt.token,
+      personId: appt.personId,
+      appointmentId,
+      officeId: appt.officeId,
+      serviceId: appt.serviceId,
+      priority: appt.priority,
+    },
     "no_show",
   );
   let next: State = { ...s, seq: s.seq + 1, visits: [...s.visits, visit] };
@@ -306,16 +392,26 @@ export function startServing(s: State, visitId: string, ctx: Ctx): Out<boolean> 
 }
 
 /** Optional Visit Trail: one "Served" tap per office for multi-office visits. */
-export function addTrailStop(s: State, visitId: string, officeId: string, outcome: string, ctx: Ctx): Out<boolean> {
+export function addTrailStop(
+  s: State,
+  visitId: string,
+  officeId: string,
+  outcome: string,
+  ctx: Ctx,
+): Out<boolean> {
   const visit = s.visits.find((v) => v.id === visitId);
-  if (!visit || visit.status === "complete" || visit.status === "no_show") return { state: s, result: false };
+  if (!visit || visit.status === "complete" || visit.status === "no_show")
+    return { state: s, result: false };
   const lastStop = visit.trail[visit.trail.length - 1];
   const timeIn = lastStop?.timeOut ?? visit.servedAt ?? visit.checkedInAt ?? ctx.now;
   let next: State = {
     ...s,
     visits: up(s.visits, visitId, (v) => ({
       ...v,
-      trail: [...v.trail, { officeId, timeIn, timeOut: ctx.now, outcome: outcome.trim() || "Served" }],
+      trail: [
+        ...v.trail,
+        { officeId, timeIn, timeOut: ctx.now, outcome: outcome.trim() || "Served" },
+      ],
     })),
   };
   next = log(next, ctx, "Served at office", visitId, officeName(s, officeId));
@@ -325,7 +421,8 @@ export function addTrailStop(s: State, visitId: string, officeId: string, outcom
 /** Required explicit tap. Records the visit length and opens the survey. */
 export function completeVisit(s: State, visitId: string, ctx: Ctx): Out<boolean> {
   const visit = s.visits.find((v) => v.id === visitId);
-  if (!visit || (visit.status !== "checked_in" && visit.status !== "being_served")) return { state: s, result: false };
+  if (!visit || (visit.status !== "checked_in" && visit.status !== "being_served"))
+    return { state: s, result: false };
   const minutes = Math.max(1, Math.round((ctx.now - (visit.checkedInAt ?? ctx.now)) / 60000));
   let next: State = {
     ...s,
@@ -344,7 +441,13 @@ export function completeVisit(s: State, visitId: string, ctx: Ctx): Out<boolean>
     title: "How was your visit?",
     body: `Your service at ${officeName(s, visit.officeId)} is complete. Please answer 3 short questions.`,
   });
-  next = log(next, ctx, "Marked service complete", visitId, `${officeName(s, visit.officeId)} · ${minutes} min`);
+  next = log(
+    next,
+    ctx,
+    "Marked service complete",
+    visitId,
+    `${officeName(s, visit.officeId)} · ${minutes} min`,
+  );
   return { state: next, result: true };
 }
 
@@ -360,16 +463,34 @@ export function recordScan(s: State, token: string, ctx: Ctx): Out<ScanHit | nul
   const code = token.trim().toUpperCase();
   if (!code) return { state: s, result: null };
   const visit = s.visits.find((v) => v.token === code);
-  if (visit) return { state: log(s, ctx, "Scanned QR", visit.id, "Visit pass seen"), result: { kind: "visit", id: visit.id } };
+  if (visit)
+    return {
+      state: log(s, ctx, "Scanned QR", visit.id, "Visit pass seen"),
+      result: { kind: "visit", id: visit.id },
+    };
   const appt = s.appointments.find((a) => a.token === code);
-  if (appt) return { state: log(s, ctx, "Scanned QR", appt.ref, "Booking seen"), result: { kind: "appointment", id: appt.id } };
+  if (appt)
+    return {
+      state: log(s, ctx, "Scanned QR", appt.ref, "Booking seen"),
+      result: { kind: "appointment", id: appt.id },
+    };
   const doc = s.documents.find((d) => d.token === code || d.tracking === code);
   if (doc) {
     let next: State = {
       ...s,
       documents: up(s.documents, doc.id, (d) => ({
         ...d,
-        history: [...d.history, { at: ctx.now, by: ctx.actor, action: "Scanned", status: d.status, officeId: d.officeId, remarks: "" }],
+        history: [
+          ...d.history,
+          {
+            at: ctx.now,
+            by: ctx.actor,
+            action: "Scanned",
+            status: d.status,
+            officeId: d.officeId,
+            remarks: "",
+          },
+        ],
       })),
     };
     next = log(next, ctx, "Scanned QR", doc.tracking, "Document seen");
@@ -408,7 +529,15 @@ export function submitSurvey(s: State, input: SurveyInput, ctx: Ctx): Out<Survey
     seq: s.seq + 1,
     surveys: [
       ...s.surveys,
-      { id: surveyId, visitId: visit.id, officeId: visit.officeId, rating, ccAware: input.ccAware, comment: input.comment.trim(), at: ctx.now },
+      {
+        id: surveyId,
+        visitId: visit.id,
+        officeId: visit.officeId,
+        rating,
+        ccAware: input.ccAware,
+        comment: input.comment.trim(),
+        at: ctx.now,
+      },
     ],
     visits: up(s.visits, visit.id, (v) => ({ ...v, surveyDone: true })),
   };
@@ -418,18 +547,35 @@ export function submitSurvey(s: State, input: SurveyInput, ctx: Ctx): Out<Survey
       ...next,
       seq: next.seq + 1,
       tasks: [
-        { id: `t${next.seq}`, surveyId, officeId: visit.officeId, said: input.comment.trim() || "Low rating with no comment.", did: "", open: true, at: ctx.now },
+        {
+          id: `t${next.seq}`,
+          surveyId,
+          officeId: visit.officeId,
+          said: input.comment.trim() || "Low rating with no comment.",
+          did: "",
+          open: true,
+          at: ctx.now,
+        },
         ...next.tasks,
       ],
     };
   }
-  next = log(next, ctx, "Survey answered", visit.id, `${officeName(s, visit.officeId)} · rating ${rating}`);
+  next = log(
+    next,
+    ctx,
+    "Survey answered",
+    visit.id,
+    `${officeName(s, visit.officeId)} · rating ${rating}`,
+  );
   return { state: next, result: "ok" };
 }
 
 export function resolveTask(s: State, id: string, did: string, ctx: Ctx): Out<boolean> {
   if (!did.trim()) return { state: s, result: false };
-  const next: State = { ...s, tasks: up(s.tasks, id, (t) => ({ ...t, did: did.trim(), open: false })) };
+  const next: State = {
+    ...s,
+    tasks: up(s.tasks, id, (t) => ({ ...t, did: did.trim(), open: false })),
+  };
   return { state: log(next, ctx, "Closed follow-up task", id, did.trim()), result: true };
 }
 
@@ -465,10 +611,24 @@ export function submitDocument(s: State, input: SubmitDocInput, ctx: Ctx): Out<D
     encoded: false,
     status: "Received",
     officeId: RECORDS_OFFICE,
-    history: [{ at: ctx.now, by: ctx.actor, action: "Submitted", status: "Received", officeId: RECORDS_OFFICE, remarks: "" }],
+    history: [
+      {
+        at: ctx.now,
+        by: ctx.actor,
+        action: "Submitted",
+        status: "Received",
+        officeId: RECORDS_OFFICE,
+        remarks: "",
+      },
+    ],
     createdAt: ctx.now,
   };
-  let next: State = { ...s1, seq: s1.seq + 1, docSeq: s1.docSeq + 1, documents: [doc, ...s1.documents] };
+  let next: State = {
+    ...s1,
+    seq: s1.seq + 1,
+    docSeq: s1.docSeq + 1,
+    documents: [doc, ...s1.documents],
+  };
   next = log(next, ctx, "Document submitted", doc.tracking, "Received at Records");
   return { state: next, result: doc };
 }
@@ -485,7 +645,13 @@ export interface EncodeInput {
 /** Records Officer encodes the details and routes the document: an explicit tap. */
 export function encodeDocument(s: State, id: string, input: EncodeInput, ctx: Ctx): Out<boolean> {
   const doc = s.documents.find((d) => d.id === id);
-  if (!doc || doc.status !== "Received" || !input.type.trim() || !input.subject.trim() || !input.toOfficeId)
+  if (
+    !doc ||
+    doc.status !== "Received" ||
+    !input.type.trim() ||
+    !input.subject.trim() ||
+    !input.toOfficeId
+  )
     return { state: s, result: false };
   let next: State = {
     ...s,
@@ -501,15 +667,29 @@ export function encodeDocument(s: State, id: string, input: EncodeInput, ctx: Ct
       officeId: input.toOfficeId,
       history: [
         ...d.history,
-        { at: ctx.now, by: ctx.actor, action: `Routed to ${officeName(s, input.toOfficeId)}`, status: "In Transit", officeId: input.toOfficeId, remarks: "" },
+        {
+          at: ctx.now,
+          by: ctx.actor,
+          action: `Routed to ${officeName(s, input.toOfficeId)}`,
+          status: "In Transit",
+          officeId: input.toOfficeId,
+          remarks: "",
+        },
       ],
     })),
   };
-  next = log(next, ctx, "Encoded and routed document", doc.tracking, officeName(s, input.toOfficeId));
+  next = log(
+    next,
+    ctx,
+    "Encoded and routed document",
+    doc.tracking,
+    officeName(s, input.toOfficeId),
+  );
   return { state: next, result: true };
 }
 
-export type DocAction = "receive" | "forward" | "hold" | "resume" | "complete" | "ready" | "release" | "archive";
+export type DocAction =
+  "receive" | "forward" | "hold" | "resume" | "complete" | "ready" | "release" | "archive";
 
 export const DOC_FLOW: Record<DocAction, { from: DocStatus[]; to: DocStatus; label: string }> = {
   receive: { from: ["In Transit"], to: "For Action", label: "Received by office" },
@@ -533,7 +713,8 @@ export function docAction(
 ): Out<boolean> {
   const doc = s.documents.find((d) => d.id === id);
   if (!doc || !canDoc(doc, action)) return { state: s, result: false };
-  if (action === "forward" && (!opts.toOfficeId || opts.toOfficeId === doc.officeId)) return { state: s, result: false };
+  if (action === "forward" && (!opts.toOfficeId || opts.toOfficeId === doc.officeId))
+    return { state: s, result: false };
   const flow = DOC_FLOW[action];
   const officeId =
     action === "forward" && opts.toOfficeId
@@ -548,13 +729,34 @@ export function docAction(
       ...d,
       status: flow.to,
       officeId,
-      history: [...d.history, { at: ctx.now, by: ctx.actor, action: label, status: flow.to, officeId, remarks: opts.remarks.trim() }],
+      history: [
+        ...d.history,
+        {
+          at: ctx.now,
+          by: ctx.actor,
+          action: label,
+          status: flow.to,
+          officeId,
+          remarks: opts.remarks.trim(),
+        },
+      ],
     })),
   };
   if (action === "ready") {
     const body = `Document ${doc.tracking} is ready for pickup at the Records Section. Bring a valid ID.`;
-    next = notify(next, ctx, { personId: doc.personId, channel: "in-app", title: "Ready for pickup", body });
-    if (flags.mockSms) next = notify(next, ctx, { personId: doc.personId, channel: "sms", title: "Ready for pickup", body: `SDO Calapan: ${body}` });
+    next = notify(next, ctx, {
+      personId: doc.personId,
+      channel: "in-app",
+      title: "Ready for pickup",
+      body,
+    });
+    if (flags.mockSms)
+      next = notify(next, ctx, {
+        personId: doc.personId,
+        channel: "sms",
+        title: "Ready for pickup",
+        body: `SDO Calapan: ${body}`,
+      });
   }
   next = log(next, ctx, label, doc.tracking, flow.to);
   return { state: next, result: true };
@@ -574,14 +776,22 @@ export function publicTrack(s: State, query: string): PublicTrack | null {
   const doc = s.documents.find((d) => d.tracking === q || d.token === q);
   if (!doc) return null;
   const last = doc.history[doc.history.length - 1];
-  return { tracking: doc.tracking, status: doc.status, office: officeName(s, doc.officeId), updatedAt: last?.at ?? doc.createdAt };
+  return {
+    tracking: doc.tracking,
+    status: doc.status,
+    office: officeName(s, doc.officeId),
+    updatedAt: last?.at ?? doc.createdAt,
+  };
 }
 
 export function isOverdue(doc: Doc, today: string) {
   return doc.dueDate !== null && doc.dueDate < today && isPending(doc);
 }
 export const isPending = (doc: Doc) =>
-  doc.status === "Received" || doc.status === "In Transit" || doc.status === "For Action" || doc.status === "On Hold";
+  doc.status === "Received" ||
+  doc.status === "In Transit" ||
+  doc.status === "For Action" ||
+  doc.status === "On Hold";
 
 /* ---------- Partners: nothing is public until approved ---------- */
 
@@ -607,45 +817,99 @@ export function proposePartner(s: State, input: ProposeInput, ctx: Ctx): Out<boo
     isPublic: false,
   };
   const next: State = { ...s, seq: s.seq + 1, partners: [...s.partners, partner] };
-  return { state: log(next, ctx, "Collaboration proposed", partner.id, partner.name), result: true };
+  return {
+    state: log(next, ctx, "Collaboration proposed", partner.id, partner.name),
+    result: true,
+  };
 }
 
 export function approvePartner(s: State, id: string, ctx: Ctx): Out<boolean> {
   const next: State = { ...s, partners: up(s.partners, id, (p) => ({ ...p, approved: true })) };
-  return { state: log(next, ctx, "Approved partner item", id, "Still private until switched to public"), result: true };
+  return {
+    state: log(next, ctx, "Approved partner item", id, "Still private until switched to public"),
+    result: true,
+  };
 }
 
 export function setPartnerPublic(s: State, id: string, isPublic: boolean, ctx: Ctx): Out<boolean> {
   const partner = s.partners.find((p) => p.id === id);
   if (!partner || (isPublic && !partner.approved)) return { state: s, result: false };
   const next: State = { ...s, partners: up(s.partners, id, (p) => ({ ...p, isPublic })) };
-  return { state: log(next, ctx, isPublic ? "Made partner item public" : "Made partner item private", id, partner.name), result: true };
+  return {
+    state: log(
+      next,
+      ctx,
+      isPublic ? "Made partner item public" : "Made partner item private",
+      id,
+      partner.name,
+    ),
+    result: true,
+  };
 }
 
 export const publicPartners = (s: State) => s.partners.filter((p) => p.approved && p.isPublic);
 
 /* ---------- Admin: catalog, holidays, notifications ---------- */
 
-export function updateOffice(s: State, id: string, patch: Partial<Pick<Office, "head" | "open" | "close" | "phone">>, ctx: Ctx): Out<boolean> {
+export function updateOffice(
+  s: State,
+  id: string,
+  patch: Partial<Pick<Office, "head" | "open" | "close" | "phone">>,
+  ctx: Ctx,
+): Out<boolean> {
   const next: State = { ...s, offices: up(s.offices, id, (o) => ({ ...o, ...patch })) };
-  return { state: log(next, ctx, "Edited office", id, Object.keys(patch).join(", ")), result: true };
+  return {
+    state: log(next, ctx, "Edited office", id, Object.keys(patch).join(", ")),
+    result: true,
+  };
 }
 
-export function addService(s: State, officeId: string, name: string, minutes: number, ctx: Ctx): Out<boolean> {
+export function addService(
+  s: State,
+  officeId: string,
+  name: string,
+  minutes: number,
+  ctx: Ctx,
+): Out<boolean> {
   if (!name.trim()) return { state: s, result: false };
-  const service: Service = { id: `svc${s.seq}`, name: name.trim(), minutes, requirements: ["Valid ID"], keywords: name.toLowerCase().split(/\s+/) };
-  const next: State = { ...s, seq: s.seq + 1, offices: up(s.offices, officeId, (o) => ({ ...o, services: [...o.services, service] })) };
+  const service: Service = {
+    id: `svc${s.seq}`,
+    name: name.trim(),
+    minutes,
+    requirements: ["Valid ID"],
+    keywords: name.toLowerCase().split(/\s+/),
+  };
+  const next: State = {
+    ...s,
+    seq: s.seq + 1,
+    offices: up(s.offices, officeId, (o) => ({ ...o, services: [...o.services, service] })),
+  };
   return { state: log(next, ctx, "Added service", officeId, service.name), result: true };
 }
 
-export function removeService(s: State, officeId: string, serviceId: string, ctx: Ctx): Out<boolean> {
-  const next: State = { ...s, offices: up(s.offices, officeId, (o) => ({ ...o, services: o.services.filter((x) => x.id !== serviceId) })) };
+export function removeService(
+  s: State,
+  officeId: string,
+  serviceId: string,
+  ctx: Ctx,
+): Out<boolean> {
+  const next: State = {
+    ...s,
+    offices: up(s.offices, officeId, (o) => ({
+      ...o,
+      services: o.services.filter((x) => x.id !== serviceId),
+    })),
+  };
   return { state: log(next, ctx, "Removed service", officeId, serviceId), result: true };
 }
 
 export function addHoliday(s: State, holiday: Holiday, ctx: Ctx): Out<boolean> {
-  if (!holiday.date || !holiday.name.trim() || s.holidays.some((h) => h.date === holiday.date)) return { state: s, result: false };
-  const next: State = { ...s, holidays: [...s.holidays, holiday].sort((a, b) => a.date.localeCompare(b.date)) };
+  if (!holiday.date || !holiday.name.trim() || s.holidays.some((h) => h.date === holiday.date))
+    return { state: s, result: false };
+  const next: State = {
+    ...s,
+    holidays: [...s.holidays, holiday].sort((a, b) => a.date.localeCompare(b.date)),
+  };
   return { state: log(next, ctx, "Added blackout date", holiday.date, holiday.name), result: true };
 }
 
@@ -655,7 +919,15 @@ export function removeHoliday(s: State, date: string, ctx: Ctx): Out<boolean> {
 }
 
 export function markRead(s: State, personId: string): Out<boolean> {
-  return { state: { ...s, notifications: s.notifications.map((n) => (n.personId === personId ? { ...n, read: true } : n)) }, result: true };
+  return {
+    state: {
+      ...s,
+      notifications: s.notifications.map((n) =>
+        n.personId === personId ? { ...n, read: true } : n,
+      ),
+    },
+    result: true,
+  };
 }
 
 /* ---------- Dashboard numbers ---------- */
@@ -664,42 +936,68 @@ export function metrics(s: State, now: number) {
   const today = ymd(new Date(now));
   const pending = s.documents.filter(isPending);
   const visitsToday = s.visits.filter((v) => v.date === today && v.status !== "no_show");
-  const waits = s.visits.filter((v) => v.servedAt !== null && v.checkedInAt !== null).map((v) => ((v.servedAt ?? 0) - (v.checkedInAt ?? 0)) / 60000);
+  const waits = s.visits
+    .filter((v) => v.servedAt !== null && v.checkedInAt !== null)
+    .map((v) => ((v.servedAt ?? 0) - (v.checkedInAt ?? 0)) / 60000);
   const avgWait = waits.length ? Math.round(waits.reduce((a, b) => a + b, 0) / waits.length) : 0;
   const busiest = s.offices
     .map((o) => ({
       id: o.id,
       name: o.name,
-      count: s.visits.filter((v) => v.officeId === o.id && v.status !== "no_show").length + s.appointments.filter((a) => a.officeId === o.id && a.date >= today && a.status !== "declined" && !s.visits.some((v) => v.appointmentId === a.id)).length,
+      count:
+        s.visits.filter((v) => v.officeId === o.id && v.status !== "no_show").length +
+        s.appointments.filter(
+          (a) =>
+            a.officeId === o.id &&
+            a.date >= today &&
+            a.status !== "declined" &&
+            !s.visits.some((v) => v.appointmentId === a.id),
+        ).length,
     }))
     .sort((a, b) => b.count - a.count);
   const peak = Array.from({ length: 9 }, (_, i) => {
     const hour = 8 + i;
     const count =
-      s.visits.filter((v) => v.checkedInAt !== null && new Date(v.checkedInAt).getHours() === hour).length +
-      s.appointments.filter((a) => !s.visits.some((v) => v.appointmentId === a.id) && a.status !== "declined" && Math.floor(toMinutes(a.time) / 60) === hour).length;
+      s.visits.filter((v) => v.checkedInAt !== null && new Date(v.checkedInAt).getHours() === hour)
+        .length +
+      s.appointments.filter(
+        (a) =>
+          !s.visits.some((v) => v.appointmentId === a.id) &&
+          a.status !== "declined" &&
+          Math.floor(toMinutes(a.time) / 60) === hour,
+      ).length;
     return { hour, count };
   });
   const satisfaction = s.offices
     .map((o) => {
       const list = s.surveys.filter((x) => x.officeId === o.id);
-      return { id: o.id, name: o.name, count: list.length, score: list.length ? list.reduce((a, b) => a + b.rating, 0) / list.length : 0 };
+      return {
+        id: o.id,
+        name: o.name,
+        count: list.length,
+        score: list.length ? list.reduce((a, b) => a + b.rating, 0) / list.length : 0,
+      };
     })
     .filter((x) => x.count > 0)
     .sort((a, b) => b.score - a.score);
-  const overall = s.surveys.length ? s.surveys.reduce((a, b) => a + b.rating, 0) / s.surveys.length : 0;
+  const overall = s.surveys.length
+    ? s.surveys.reduce((a, b) => a + b.rating, 0) / s.surveys.length
+    : 0;
   return {
     pendingDocs: pending.length,
     overdueDocs: pending.filter((d) => isOverdue(d, today)).length,
     visitorsToday: visitsToday.length,
-    appointmentsToday: s.appointments.filter((a) => a.date === today && a.status !== "declined").length,
+    appointmentsToday: s.appointments.filter((a) => a.date === today && a.status !== "declined")
+      .length,
     upcoming: s.appointments.filter((a) => a.date > today && a.status !== "declined").length,
     avgWait,
     busiest,
     peak,
     satisfaction,
     overall,
-    ccAware: s.surveys.length ? Math.round((s.surveys.filter((x) => x.ccAware).length / s.surveys.length) * 100) : 0,
+    ccAware: s.surveys.length
+      ? Math.round((s.surveys.filter((x) => x.ccAware).length / s.surveys.length) * 100)
+      : 0,
     openTasks: s.tasks.filter((t) => t.open).length,
     partners: {
       approved: s.partners.filter((p) => p.approved).length,

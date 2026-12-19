@@ -10,33 +10,206 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BookRouteImport } from './routes/book'
+import { Route as CheckInRouteImport } from './routes/check-in'
+import { Route as DirectoryRouteImport } from './routes/directory'
+import { Route as DocumentsRouteImport } from './routes/documents'
+import { Route as FrontDeskRouteImport } from './routes/front-desk'
+import { Route as InboxRouteImport } from './routes/inbox'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as PaperFormRouteImport } from './routes/paper-form'
+import { Route as PartnersRouteImport } from './routes/partners'
+import { Route as RecordsRouteImport } from './routes/records'
+import { Route as SurveyRouteImport } from './routes/survey'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookRoute = BookRouteImport.update({
+  id: '/book',
+  path: '/book',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckInRoute = CheckInRouteImport.update({
+  id: '/check-in',
+  path: '/check-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DirectoryRoute = DirectoryRouteImport.update({
+  id: '/directory',
+  path: '/directory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentsRoute = DocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FrontDeskRoute = FrontDeskRouteImport.update({
+  id: '/front-desk',
+  path: '/front-desk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InboxRoute = InboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaperFormRoute = PaperFormRouteImport.update({
+  id: '/paper-form',
+  path: '/paper-form',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnersRoute = PartnersRouteImport.update({
+  id: '/partners',
+  path: '/partners',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecordsRoute = RecordsRouteImport.update({
+  id: '/records',
+  path: '/records',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SurveyRoute = SurveyRouteImport.update({
+  id: '/survey',
+  path: '/survey',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
+  '/book': typeof BookRoute
+  '/check-in': typeof CheckInRoute
+  '/directory': typeof DirectoryRoute
+  '/documents': typeof DocumentsRoute
+  '/front-desk': typeof FrontDeskRoute
+  '/inbox': typeof InboxRoute
+  '/login': typeof LoginRoute
+  '/paper-form': typeof PaperFormRoute
+  '/partners': typeof PartnersRoute
+  '/records': typeof RecordsRoute
+  '/survey': typeof SurveyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
+  '/book': typeof BookRoute
+  '/check-in': typeof CheckInRoute
+  '/directory': typeof DirectoryRoute
+  '/documents': typeof DocumentsRoute
+  '/front-desk': typeof FrontDeskRoute
+  '/inbox': typeof InboxRoute
+  '/login': typeof LoginRoute
+  '/paper-form': typeof PaperFormRoute
+  '/partners': typeof PartnersRoute
+  '/records': typeof RecordsRoute
+  '/survey': typeof SurveyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
+  '/book': typeof BookRoute
+  '/check-in': typeof CheckInRoute
+  '/directory': typeof DirectoryRoute
+  '/documents': typeof DocumentsRoute
+  '/front-desk': typeof FrontDeskRoute
+  '/inbox': typeof InboxRoute
+  '/login': typeof LoginRoute
+  '/paper-form': typeof PaperFormRoute
+  '/partners': typeof PartnersRoute
+  '/records': typeof RecordsRoute
+  '/survey': typeof SurveyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/account'
+    | '/admin'
+    | '/book'
+    | '/check-in'
+    | '/directory'
+    | '/documents'
+    | '/front-desk'
+    | '/inbox'
+    | '/login'
+    | '/paper-form'
+    | '/partners'
+    | '/records'
+    | '/survey'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/account'
+    | '/admin'
+    | '/book'
+    | '/check-in'
+    | '/directory'
+    | '/documents'
+    | '/front-desk'
+    | '/inbox'
+    | '/login'
+    | '/paper-form'
+    | '/partners'
+    | '/records'
+    | '/survey'
+  id:
+    | '__root__'
+    | '/'
+    | '/account'
+    | '/admin'
+    | '/book'
+    | '/check-in'
+    | '/directory'
+    | '/documents'
+    | '/front-desk'
+    | '/inbox'
+    | '/login'
+    | '/paper-form'
+    | '/partners'
+    | '/records'
+    | '/survey'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
+  AdminRoute: typeof AdminRoute
+  BookRoute: typeof BookRoute
+  CheckInRoute: typeof CheckInRoute
+  DirectoryRoute: typeof DirectoryRoute
+  DocumentsRoute: typeof DocumentsRoute
+  FrontDeskRoute: typeof FrontDeskRoute
+  InboxRoute: typeof InboxRoute
+  LoginRoute: typeof LoginRoute
+  PaperFormRoute: typeof PaperFormRoute
+  PartnersRoute: typeof PartnersRoute
+  RecordsRoute: typeof RecordsRoute
+  SurveyRoute: typeof SurveyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +221,115 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book': {
+      id: '/book'
+      path: '/book'
+      fullPath: '/book'
+      preLoaderRoute: typeof BookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/check-in': {
+      id: '/check-in'
+      path: '/check-in'
+      fullPath: '/check-in'
+      preLoaderRoute: typeof CheckInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/directory': {
+      id: '/directory'
+      path: '/directory'
+      fullPath: '/directory'
+      preLoaderRoute: typeof DirectoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documents': {
+      id: '/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof DocumentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/front-desk': {
+      id: '/front-desk'
+      path: '/front-desk'
+      fullPath: '/front-desk'
+      preLoaderRoute: typeof FrontDeskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inbox': {
+      id: '/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof InboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paper-form': {
+      id: '/paper-form'
+      path: '/paper-form'
+      fullPath: '/paper-form'
+      preLoaderRoute: typeof PaperFormRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partners': {
+      id: '/partners'
+      path: '/partners'
+      fullPath: '/partners'
+      preLoaderRoute: typeof PartnersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/records': {
+      id: '/records'
+      path: '/records'
+      fullPath: '/records'
+      preLoaderRoute: typeof RecordsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/survey': {
+      id: '/survey'
+      path: '/survey'
+      fullPath: '/survey'
+      preLoaderRoute: typeof SurveyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
+  AdminRoute: AdminRoute,
+  BookRoute: BookRoute,
+  CheckInRoute: CheckInRoute,
+  DirectoryRoute: DirectoryRoute,
+  DocumentsRoute: DocumentsRoute,
+  FrontDeskRoute: FrontDeskRoute,
+  InboxRoute: InboxRoute,
+  LoginRoute: LoginRoute,
+  PaperFormRoute: PaperFormRoute,
+  PartnersRoute: PartnersRoute,
+  RecordsRoute: RecordsRoute,
+  SurveyRoute: SurveyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

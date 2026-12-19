@@ -1,4 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import type { Ctx, Out } from "./actions";
 import { translate, type T } from "./i18n";
@@ -44,7 +53,12 @@ const AppContext = createContext<App | null>(null);
 export function AppProvider({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
   const [state, setState] = useState<State | null>(null);
   const latest = useRef<State | null>(null);
-  const [session, setFull] = useState<Session>({ role: "public", registered: false, lang: "en", officeId: "personnel" });
+  const [session, setFull] = useState<Session>({
+    role: "public",
+    registered: false,
+    lang: "en",
+    officeId: "personnel",
+  });
 
   useEffect(() => {
     const first = seed(new Date());
@@ -56,10 +70,16 @@ export function AppProvider({ children, fallback }: { children: ReactNode; fallb
     document.documentElement.lang = session.lang === "fil" ? "fil" : "en";
   }, [session.lang]);
 
-  const setSession = useCallback((patch: Partial<Session>) => setFull((prev) => ({ ...prev, ...patch })), []);
+  const setSession = useCallback(
+    (patch: Partial<Session>) => setFull((prev) => ({ ...prev, ...patch })),
+    [],
+  );
 
   const me = useMemo(
-    () => (state && session.role === "public" && session.registered ? (state.people.find((p) => p.registered) ?? null) : null),
+    () =>
+      state && session.role === "public" && session.registered
+        ? (state.people.find((p) => p.registered) ?? null)
+        : null,
     [state, session.role, session.registered],
   );
 

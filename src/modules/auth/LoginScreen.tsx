@@ -1,5 +1,13 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Building2, FileText, Inbox, LayoutDashboard, UserRound, UserRoundCheck, type LucideIcon } from "lucide-react";
+import {
+  Building2,
+  FileText,
+  Inbox,
+  LayoutDashboard,
+  UserRound,
+  UserRoundCheck,
+  type LucideIcon,
+} from "lucide-react";
 
 import { useApp } from "@/lib/store";
 import type { Role } from "@/lib/types";
@@ -15,25 +23,72 @@ interface Choice {
 }
 
 const CHOICES: Choice[] = [
-  { id: "guest", role: "public", registered: false, label: "Public: Guest", text: "Book, check in, track and answer surveys without an account", icon: UserRound },
-  { id: "registered", role: "public", registered: true, label: "Public: Registered", text: "Saved details, history and notifications", icon: UserRoundCheck },
-  { id: "frontdesk", role: "frontdesk", registered: false, label: "Front Desk", text: "Check in visitors and manage today's list", icon: Building2 },
-  { id: "records", role: "records", registered: false, label: "Records Officer", text: "Encode, route and release documents", icon: FileText },
-  { id: "staff", role: "staff", registered: false, label: "Office Staff", text: "My Inbox: documents and visitors for my office", icon: Inbox },
-  { id: "admin", role: "admin", registered: false, label: "Admin", text: "Dashboard, catalog, partners and reports", icon: LayoutDashboard },
+  {
+    id: "guest",
+    role: "public",
+    registered: false,
+    label: "Public: Guest",
+    text: "Book, check in, track and answer surveys without an account",
+    icon: UserRound,
+  },
+  {
+    id: "registered",
+    role: "public",
+    registered: true,
+    label: "Public: Registered",
+    text: "Saved details, history and notifications",
+    icon: UserRoundCheck,
+  },
+  {
+    id: "frontdesk",
+    role: "frontdesk",
+    registered: false,
+    label: "Front Desk",
+    text: "Check in visitors and manage today's list",
+    icon: Building2,
+  },
+  {
+    id: "records",
+    role: "records",
+    registered: false,
+    label: "Records Officer",
+    text: "Encode, route and release documents",
+    icon: FileText,
+  },
+  {
+    id: "staff",
+    role: "staff",
+    registered: false,
+    label: "Office Staff",
+    text: "My Inbox: documents and visitors for my office",
+    icon: Inbox,
+  },
+  {
+    id: "admin",
+    role: "admin",
+    registered: false,
+    label: "Admin",
+    text: "Dashboard, catalog, partners and reports",
+    icon: LayoutDashboard,
+  },
 ];
 
 export function LoginScreen() {
   const { t, s, session, setSession } = useApp();
   const navigate = useNavigate();
-  const current = session.role === "public" ? (session.registered ? "registered" : "guest") : session.role;
+  const current =
+    session.role === "public" ? (session.registered ? "registered" : "guest") : session.role;
 
   return (
     <div>
       <PageHeader title={t("Choose a role")} subtitle={t("Demo sign-in. No password needed.")} />
       <div className="mb-4 max-w-sm">
         <Field label={t("Office (for Office Staff)")} htmlFor="staff-office">
-          <SelectInput id="staff-office" value={session.officeId} onChange={(e) => setSession({ officeId: e.target.value })}>
+          <SelectInput
+            id="staff-office"
+            value={session.officeId}
+            onChange={(e) => setSession({ officeId: e.target.value })}
+          >
             {s.offices.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}

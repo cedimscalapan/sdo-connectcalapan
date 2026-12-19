@@ -11,7 +11,8 @@ export type T = (text: string, params?: Params) => string;
 export function translate(lang: Lang, text: string, params?: Params): string {
   let out = lang === "fil" ? (FIL[text] ?? text) : text;
   if (params) {
-    for (const [key, value] of Object.entries(params)) out = out.split(`{${key}}`).join(String(value));
+    for (const [key, value] of Object.entries(params))
+      out = out.split(`{${key}}`).join(String(value));
   }
   return out;
 }
