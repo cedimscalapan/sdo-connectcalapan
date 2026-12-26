@@ -79,7 +79,7 @@ export function LoadingShell() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t, lang, session, setSession, me, s } = useApp();
+  const { t, lang, session, setSession, me, s, sync } = useApp();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const search = useSearch({ strict: false });
   const kiosk = pathname === "/survey" && search.kiosk === true;
@@ -183,6 +183,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           </ul>
         </nav>
       )}
+
+      <section aria-label="Shared demo sync" className="border-b border-border bg-secondary px-4 py-2 text-sm print:hidden">
+        <div className="mx-auto max-w-4xl" role="status" aria-live="polite">
+          <strong>{!sync.online ? "Offline" : sync.busy ? "Syncing" : sync.pending ? "Pending sync" : "Shared demo connected"}</strong>
+          {" · "}{sync.pending ? `${sync.pending} pending change(s). Results are provisional until synced.` : "Dummy data only. Everyone can switch roles and edit shared records."}
+          {!sync.online && " Offline changes stay on this device until it reconnects."}
+          {sync.error && <p role="alert" className="mt-1 font-bold">{sync.error}</p>}
+          <button type="button" className="mr-4 mt-1 min-h-9 font-bold underline" onClick={() => void sync.retry()}>Retry sync</button>
+          {sync.conflict && <button type="button" className="min-h-9 font-bold underline" onClick={() => void sync.discard()}>Discard pending changes and reload</button>}
+        </div>
+      </section>
 
       <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 pb-28 pt-5 print:p-0">
         {children}

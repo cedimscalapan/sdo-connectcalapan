@@ -7,9 +7,23 @@
 // the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  vite: { plugins: [VitePWA({
+    strategies: "generateSW", outDir: "dist/client", injectRegister: null,
+    registerType: "autoUpdate", devOptions: { enabled: false },
+    manifest: false,
+    workbox: {
+      navigateFallback: null,
+      globPatterns: ["**/*.{js,css,svg,woff2}"],
+      runtimeCaching: [
+        { urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.startsWith("/~oauth"), handler: "NetworkFirst", options: { networkTimeoutSeconds: 4 } },
+        { urlPattern: ({ url }) => url.origin === self.location.origin && /\/assets\/.*[-.][a-zA-Z0-9_-]{8,}\.(js|css|woff2)$/.test(url.pathname), handler: "CacheFirst", options: { cacheName: "sdo-hashed-assets" } },
+      ],
+    },
+  })] },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

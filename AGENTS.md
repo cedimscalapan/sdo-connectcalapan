@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Shared demonstration architecture
+- Keep all existing domain actions pure; the shared sync adapter computes row changes so each screen uses the same rules.
+- Shared dummy records use separate Cloud concept tables and atomic compare-before-write RPC; reject conflicts rather than silently overwrite concurrent edits.
+- IndexedDB holds only an offline replica and durable outbox; Lovable Cloud is the canonical store. Role switching is demo presentation, never authorization for real data.
+- Register generated offline page caching only on the published app, never preview or development, to avoid stale editor pages.

@@ -4,3 +4,9 @@
 - [ ] Check every screen in the running app (nothing has been clicked through yet)
 - [ ] Tests for the rules in `src/lib/actions.ts` (survey only after completion, scans never change status, public tracker hides content, partners private until approved, blackout dates)
 - [ ] Short README and AGENTS.md notes on the /modules and /lib structure
+
+## Shared online/offline demonstration
+- [ ] Shared Cloud records and atomic conflict-safe saves for all existing actions.
+- [ ] Persistent offline cache/outbox, live updates, visible pending/conflict states.
+- [ ] Published-app offline page caching with preview-safe registration.
+- [ ] Automated sync tests and two-device/offline browser checks.

@@ -4,7 +4,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -12,7 +11,8 @@ import {
 import type { Ctx, Out } from "./actions";
 import { translate, type T } from "./i18n";
 import { newToken } from "./qr";
-import { seed } from "./seed";
+import { registerOfflinePages } from "./offline-pages";
+import { useDemoSync } from "./use-demo-sync";
 import type { Lang, Person, Role, State } from "./types";
 
 export interface Session {
@@ -42,29 +42,22 @@ interface App {
   lang: Lang;
   /** The registered demo user, or null for guests and staff. */
   me: Person | null;
+  sync: ReturnType<typeof useDemoSync>;
 }
 
 const AppContext = createContext<App | null>(null);
 
-/**
- * All data lives in local state only. It is seeded in the browser after the
- * first render (dates are relative to today), so the server sends `fallback`.
- */
+/** Shared dummy records with an IndexedDB outbox; sessions remain device-local. */
 export function AppProvider({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
-  const [state, setState] = useState<State | null>(null);
-  const latest = useRef<State | null>(null);
+  const sync = useDemoSync();
+  const state = sync.state;
+  useEffect(() => { void registerOfflinePages().catch(() => undefined); }, []);
   const [session, setFull] = useState<Session>({
     role: "public",
     registered: false,
     lang: "en",
     officeId: "personnel",
   });
-
-  useEffect(() => {
-    const first = seed(new Date());
-    latest.current = first;
-    setState(first);
-  }, []);
 
   useEffect(() => {
     document.documentElement.lang = session.lang === "fil" ? "fil" : "en";
@@ -94,21 +87,16 @@ export function AppProvider({ children, fallback }: { children: ReactNode; fallb
 
   const run = useCallback(
     <R,>(fn: (s: State, ctx: Ctx) => Out<R>): R => {
-      const current = latest.current;
-      if (!current) throw new Error("Demo data is not ready yet");
-      const out = fn(current, { now: Date.now(), actor, token: newToken() });
-      latest.current = out.state;
-      setState(out.state);
-      return out.result;
+      return sync.run(fn, { now: Date.now(), actor, token: newToken() });
     },
-    [actor],
+    [actor, sync.run],
   );
 
   const t = useCallback<T>((text, params) => translate(session.lang, text, params), [session.lang]);
 
-  if (!state) return <>{fallback}</>;
+  if (!state) return <>{fallback}{sync.error && <div className="fixed bottom-4 left-4 right-4 rounded-xl border-2 bg-card p-4" role="alert">{sync.error}<button className="ml-3 underline" onClick={() => void sync.retry()}>Retry</button></div>}</>;
   return (
-    <AppContext.Provider value={{ s: state, session, setSession, run, t, lang: session.lang, me }}>
+    <AppContext.Provider value={{ s: state, session, setSession, run, t, lang: session.lang, me, sync }}>
       {children}
     </AppContext.Provider>
   );
