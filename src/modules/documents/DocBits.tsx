@@ -23,13 +23,13 @@ export function DuePill({ doc }: { doc: Doc }) {
 }
 
 /** Staff-only summary of a document. The public tracker never uses this. */
-export function DocSummary({ doc }: { doc: Doc }) {
+export function DocSummary({ doc, showDownload = true }: { doc: Doc; showDownload?: boolean }) {
   const { s, t } = useApp();
   return (
     <div className="min-w-0">
       <p className="font-mono text-base font-bold">{doc.tracking}</p>
       <p className="text-lg font-bold leading-snug">{doc.subject}</p>
-      <Attachment doc={doc} />
+      {showDownload && <Attachment doc={doc} />}
       <p className="text-sm text-muted-foreground">
         {doc.type || t("Not yet encoded")} {doc.source && <>· {doc.source}</>} · {t("Now at")}:{" "}
         {officeName(s, doc.officeId)}

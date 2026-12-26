@@ -172,7 +172,7 @@ function Records() {
               onClick={() => setOpenId(d.id)}
               className="w-full rounded-2xl border-2 border-border bg-card p-4 text-left shadow-card focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
             >
-              <DocSummary doc={d} />
+              <DocSummary doc={d} showDownload={false} />
             </button>
           </li>
         ))}
