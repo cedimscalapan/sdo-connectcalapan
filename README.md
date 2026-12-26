@@ -22,7 +22,7 @@ PDF, PNG and JPEG uploads are limited to 5 MiB. The server checks the file signa
 
 The connected Supabase project is provisioned. Keep email confirmation enabled and configure the Auth site URL for your deployment. Public build settings are VITE_SDO_URL and VITE_SDO_PUBLISHABLE_KEY. Never place service credentials in the client. The original Lovable demo environment variables do not configure the portal.
 
-For a new Supabase project, run db/operators.sql then db/gateway.sql before accepting traffic. The latter revokes the old snapshot RPC. Skip db/shared-demo.sql. The optional db/import-directory.sql copies active offices and services once from the original public directory schema. Otherwise set up Records first. Check service durations (default 15 minutes), contact details and approximate map locations with the offices.
+For a new Supabase project, run db/operators.sql then db/gateway.sql before accepting traffic. The latter revokes the old snapshot RPC. Run db/shared-demo.sql only in the original Lovable Cloud database to retire the 13 legacy demo tables without deleting their data. Verify 13 rows with rowsecurity true and both access columns false. Git sync alone does not run this SQL. The optional db/import-directory.sql copies active offices and services once from the original public directory schema. Otherwise set up Records first. Check service durations (default 15 minutes), contact details and approximate map locations with the offices.
 
 Reserve initial administrator access in the Supabase SQL editor before registration.
 
@@ -33,3 +33,4 @@ insert into sdo_private.invites(email) values (lower('replace@example.org'));
 The first verified sign-in consumes the matching invitation. Remove the user's ID from sdo_private.operators to revoke administrator access. Remove unclaimed invitations separately.
 
 Deploy from the repository root with `supabase functions deploy sdo-portal --project-ref YOUR_PROJECT_REF`. The directory accepts anonymous reads. The handler verifies bearer tokens with Supabase Auth before protected actions. The service-only database function checks roles and revisions. The edge function returns only the authorized view and applies named domain actions. Existing public tables are independent. The private workspace uses a versioned JSONB snapshot. Concurrent saves can conflict. Refresh and retry after a conflict. The whole snapshot travels between Postgres and the edge function, so monitor size and latency as usage grows. In-app notifications are enabled. SMS and mock exports are disabled.
+
