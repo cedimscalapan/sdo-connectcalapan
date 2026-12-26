@@ -1,4 +1,4 @@
-import type { Lang } from "./types";
+import type { Lang } from "./types.ts";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

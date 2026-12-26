@@ -26,7 +26,7 @@ export function QrCode({
       >
         <path d={d} fill="currentColor" />
       </svg>
-      <figcaption className="font-mono text-sm tracking-wider text-muted-foreground">
+      <figcaption className="break-all font-mono text-sm tracking-wider text-muted-foreground">
         {token}
       </figcaption>
     </figure>

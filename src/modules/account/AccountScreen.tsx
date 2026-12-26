@@ -1,3 +1,4 @@
+import { Attachment } from "@/lib/records";
 import { Link } from "@tanstack/react-router";
 import { Bell, CalendarClock, UserRound } from "lucide-react";
 import { useEffect } from "react";
@@ -14,7 +15,7 @@ export function AccountScreen() {
   useEffect(() => {
     // Opening the page marks notices as read after a short look.
     if (!myId) return;
-    const timer = window.setTimeout(() => run((state) => markRead(state, myId)), 3000);
+    const timer = window.setTimeout(() => run("markRead", myId), 3000);
     return () => window.clearTimeout(timer);
   }, [myId, run]);
 
@@ -24,13 +25,11 @@ export function AccountScreen() {
         <PageHeader title={t("My account")} />
         <EmptyState
           icon={UserRound}
-          title={t("Accounts are optional")}
-          text={t(
-            "Guests can book, check in, track and answer surveys. Registered users also get saved details, history and notifications.",
-          )}
+          title={t("Your account is ready")}
+          text={t("Book a visit or submit a document to see your history here.")}
         >
           <BigButton asChild className="mt-2">
-            <Link to="/login">{t("Switch role")}</Link>
+            <Link to="/book">{t("Book a visit")}</Link>
           </BigButton>
         </EmptyState>
       </div>
@@ -122,6 +121,7 @@ export function AccountScreen() {
         <ul className="grid gap-2">
           {docs.map((d) => (
             <li key={d.id}>
+              <Attachment doc={d} />
               <Link
                 to="/documents"
                 search={{ track: d.tracking }}

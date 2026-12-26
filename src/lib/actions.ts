@@ -2,9 +2,9 @@
  * The rules of the system as pure functions: (state, input, ctx) => { state, result }.
  * Screens never change data any other way, so every rule can be tested here.
  */
-import { addDays, at, fromMinutes, parseYmd, toMinutes, ymd } from "./dates";
-import { flags } from "./flags";
-import { RECORDS_OFFICE } from "./seed";
+import { addDays, at, fromMinutes, parseYmd, toMinutes, ymd } from "./dates.ts";
+import { flags } from "./flags.ts";
+const RECORDS_OFFICE = "records";
 import type {
   Appointment,
   Doc,
@@ -20,9 +20,10 @@ import type {
   Urgency,
   Visit,
   VisitStatus,
-} from "./types";
+} from "./types.ts";
 
 export interface Ctx {
+  accountId?: string | null;
   now: number;
   /** Who is acting, e.g. "Front Desk" or "Guest". */
   actor: string;
@@ -88,8 +89,14 @@ function upsertPerson(
   phone: string,
   email: string,
   officeId: string | null,
+  accountId?: string | null,
 ): [State, Person] {
-  const found = matchPerson(s, phone, email);
+  const found =
+    accountId === undefined
+      ? matchPerson(s, phone, email)
+      : accountId
+        ? s.people.find((p) => p.accountId === accountId)
+        : null;
   if (found) {
     const next: Person = {
       ...found,
@@ -104,7 +111,8 @@ function upsertPerson(
     name: name.trim(),
     phone: phone.trim(),
     email: email.trim(),
-    registered: false,
+    registered: Boolean(accountId),
+    ...(accountId ? { accountId } : {}),
     lastOfficeId: officeId,
   };
   return [{ ...s, seq: s.seq + 1, people: [...s.people, person] }, person];
@@ -141,7 +149,13 @@ export function slotsFor(s: State, officeId: string, date: string, now: number):
   for (let m = toMinutes(office.open); m + 30 <= toMinutes(office.close); m += 30) {
     if (m >= 12 * 60 && m < 13 * 60) continue;
     const time = fromMinutes(m);
-    slots.push({ time, free: !taken.has(time) && at(date, time) > now });
+    slots.push({
+      time,
+      free:
+        !taken.has(time) &&
+        !s.occupied?.includes([officeId, date, time].join("|")) &&
+        Date.parse(date + "T" + time + ":00+08:00") > now,
+    });
   }
   return slots;
 }
@@ -180,7 +194,14 @@ export function bookAppointment(s: State, input: BookInput, ctx: Ctx): Out<BookR
     return { state: s, result: { ok: false, reason: "details" } };
   const slot = slotsFor(s, input.officeId, input.date, ctx.now).find((x) => x.time === input.time);
   if (!slot?.free) return { state: s, result: { ok: false, reason: "slot" } };
-  const [s1, person] = upsertPerson(s, input.name, input.phone, input.email, input.officeId);
+  const [s1, person] = upsertPerson(
+    s,
+    input.name,
+    input.phone,
+    input.email,
+    input.officeId,
+    ctx.accountId,
+  );
   const appointment: Appointment = {
     id: `ap${s1.seq}`,
     ref: `APT-${String(s1.apptSeq).padStart(4, "0")}`,
@@ -274,7 +295,7 @@ function newVisit(
   return {
     ...v,
     id: `v${s.seq}`,
-    date: ymd(new Date(ctx.now)),
+    date: new Date(ctx.now + 28800000).toISOString().slice(0, 10),
     status,
     checkedInAt: status === "checked_in" ? ctx.now : null,
     servedAt: null,
@@ -334,7 +355,7 @@ export interface WalkInInput {
 
 export function checkInWalkIn(s: State, input: WalkInInput, ctx: Ctx): Out<Visit | null> {
   if (!input.name.trim()) return { state: s, result: null };
-  const [s1, person] = upsertPerson(s, input.name, input.phone, "", input.officeId);
+  const [s1, person] = upsertPerson(s, input.name, input.phone, "", input.officeId, ctx.accountId);
   const visit = newVisit(
     s1,
     ctx,
@@ -596,10 +617,10 @@ export function trackingNumber(year: number, seq: number) {
 export function submitDocument(s: State, input: SubmitDocInput, ctx: Ctx): Out<Doc | null> {
   if (!input.name.trim() || !input.subject.trim() || (!input.phone.trim() && !input.email.trim()))
     return { state: s, result: null };
-  const [s1, person] = upsertPerson(s, input.name, input.phone, input.email, null);
+  const [s1, person] = upsertPerson(s, input.name, input.phone, input.email, null, ctx.accountId);
   const doc: Doc = {
     id: `d${s1.seq}`,
-    tracking: trackingNumber(new Date(ctx.now).getFullYear(), s1.docSeq),
+    tracking: trackingNumber(new Date(ctx.now + 28800000).getUTCFullYear(), s1.docSeq),
     token: ctx.token,
     personId: person.id,
     fileName: input.fileName.trim(),
@@ -918,6 +939,18 @@ export function removeHoliday(s: State, date: string, ctx: Ctx): Out<boolean> {
   return { state: log(next, ctx, "Removed blackout date", date, ""), result: true };
 }
 
+export function addOffice(s: State, office: Office, ctx: Ctx): Out<boolean> {
+  return {
+    state: log(
+      { ...s, offices: [...s.offices, office] },
+      ctx,
+      "Created office",
+      office.id,
+      office.name,
+    ),
+    result: true,
+  };
+}
 export function markRead(s: State, personId: string): Out<boolean> {
   return {
     state: {

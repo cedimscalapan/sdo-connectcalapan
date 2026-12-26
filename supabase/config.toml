@@ -1,1 +1,4 @@
-project_id = "kavpeljuyrwqfrxxdoue"
+project_id = "zqjerdxupchfownakjzv"
+[functions.sdo-portal]
+# The directory is public. The handler verifies Supabase Auth tokens before all other operations.
+verify_jwt = false

@@ -195,8 +195,8 @@ export function VisitorList({
     )
     .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
 
-  function onScan() {
-    const hit = run((state, ctx) => recordScan(state, query, ctx));
+  async function onScan() {
+    const hit = await run("recordScan", query);
     if (hit && hit.kind !== "document")
       toast.info(t("Scan recorded. A scan never checks in or approves: tap a button to act."));
   }
@@ -329,11 +329,7 @@ export function VisitorList({
                       {appt.status === "pending" && (
                         <BigButton
                           variant="secondary"
-                          onClick={() =>
-                            run((state, ctx) =>
-                              setAppointmentStatus(state, appt.id, "confirmed", ctx),
-                            )
-                          }
+                          onClick={() => run("setAppointmentStatus", appt.id, "confirmed")}
                         >
                           {t("Confirm")}
                         </BigButton>
@@ -358,17 +354,13 @@ export function VisitorList({
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="min-h-11 text-base"
-                            onSelect={() =>
-                              run((state, ctx) =>
-                                setAppointmentStatus(state, appt.id, "declined", ctx),
-                              )
-                            }
+                            onSelect={() => run("setAppointmentStatus", appt.id, "declined")}
                           >
                             {t("Decline")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="min-h-11 text-base"
-                            onSelect={() => run((state, ctx) => markNoShow(state, appt.id, ctx))}
+                            onSelect={() => run("markNoShow", appt.id)}
                           >
                             {t("No-show")}
                           </DropdownMenuItem>
@@ -377,18 +369,15 @@ export function VisitorList({
                     </>
                   )}
                   {visit?.status === "checked_in" && (
-                    <BigButton
-                      variant="secondary"
-                      onClick={() => run((state, ctx) => startServing(state, visit.id, ctx))}
-                    >
+                    <BigButton variant="secondary" onClick={() => run("startServing", visit.id)}>
                       <Play aria-hidden /> {t("Start serving")}
                     </BigButton>
                   )}
                   {visit && (visit.status === "checked_in" || visit.status === "being_served") && (
                     <>
                       <BigButton
-                        onClick={() => {
-                          if (run((state, ctx) => completeVisit(state, visit.id, ctx)))
+                        onClick={async () => {
+                          if (await run("completeVisit", visit.id))
                             toast.success(
                               t("Service complete. The survey is now open for this visitor."),
                             );
@@ -456,11 +445,7 @@ export function VisitorList({
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <BigButton
-                  onClick={() =>
-                    run((state, ctx) => setAppointmentStatus(state, a.id, "confirmed", ctx))
-                  }
-                >
+                <BigButton onClick={() => run("setAppointmentStatus", a.id, "confirmed")}>
                   {t("Confirm")}
                 </BigButton>
                 <BigButton
@@ -471,9 +456,7 @@ export function VisitorList({
                 </BigButton>
                 <BigButton
                   variant="outline"
-                  onClick={() =>
-                    run((state, ctx) => setAppointmentStatus(state, a.id, "declined", ctx))
-                  }
+                  onClick={() => run("setAppointmentStatus", a.id, "declined")}
                 >
                   {t("Decline")}
                 </BigButton>
@@ -499,10 +482,8 @@ export function VisitorList({
               </DialogHeader>
               <PriorityPicker value={priority} onChange={setPriority} />
               <BigButton
-                onClick={() => {
-                  const visit = run((state, ctx) =>
-                    checkInAppointment(state, dlgAppt.id, priority, ctx),
-                  );
+                onClick={async () => {
+                  const visit = await run("checkInAppointment", dlgAppt.id, priority);
                   if (visit) setDlg({ kind: "pass", visitId: visit.id });
                 }}
               >
@@ -571,21 +552,15 @@ function WalkInForm({
   return (
     <form
       className="grid gap-4"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        const visit = run((state, ctx) =>
-          checkInWalkIn(
-            state,
-            {
-              name: known?.name ?? name,
-              phone,
-              officeId,
-              serviceId: service?.id ?? null,
-              priority,
-            },
-            ctx,
-          ),
-        );
+        const visit = await run("checkInWalkIn", {
+          name: known?.name ?? name,
+          phone,
+          officeId,
+          serviceId: service?.id ?? null,
+          priority,
+        });
         if (visit) onDone(visit.id);
       }}
     >
@@ -664,9 +639,9 @@ function RescheduleForm({ appt, onDone }: { appt: Appointment; onDone: () => voi
   return (
     <form
       className="grid gap-4"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        if (run((state, ctx) => rescheduleAppointment(state, appt.id, date, chosen, ctx))) {
+        if (await run("rescheduleAppointment", appt.id, date, chosen)) {
           toast.success(t("Booking moved. The visitor was notified."));
           onDone();
         } else toast.error(t("That time was just taken. Please pick another slot."));
@@ -725,7 +700,7 @@ function TrailForm({
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        run((state, ctx) => addTrailStop(state, visit.id, officeId, outcome, ctx));
+        run("addTrailStop", visit.id, officeId, outcome);
         onDone();
       }}
     >

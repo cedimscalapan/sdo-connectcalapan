@@ -43,7 +43,7 @@ export function InboxScreen() {
 }
 
 function InboxBody() {
-  const { s, t, session, setSession, run } = useApp();
+  const { s, t, session, setSession, run, sync } = useApp();
   const [scan, setScan] = useState("");
   const [seen, setSeen] = useState<string | null>(null);
   const [forward, setForward] = useState<Doc | null>(null);
@@ -68,6 +68,7 @@ function InboxBody() {
         <Field label={t("My office")} htmlFor="my-office">
           <SelectInput
             id="my-office"
+            disabled={sync.snapshot?.role !== "admin"}
             value={session.officeId}
             onChange={(e) => setSession({ officeId: e.target.value })}
           >
@@ -91,9 +92,9 @@ function InboxBody() {
 
         <TabsContent value="docs" className="grid gap-4">
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              const hit = run((state, ctx) => recordScan(state, scan, ctx));
+              const hit = await run("recordScan", scan);
               if (hit?.kind === "document") {
                 setSeen(hit.id);
                 toast.info(t("Scan recorded. The status did not change."));
@@ -145,15 +146,7 @@ function InboxBody() {
                         key={a.action}
                         variant={a.primary ? "default" : "outline"}
                         onClick={() =>
-                          run((state, ctx) =>
-                            docAction(
-                              state,
-                              d.id,
-                              a.action,
-                              { toOfficeId: null, remarks: "" },
-                              ctx,
-                            ),
-                          )
+                          run("docAction", d.id, a.action, { toOfficeId: null, remarks: "" })
                         }
                       >
                         {t(a.label)}
@@ -194,9 +187,9 @@ function ForwardForm({ doc, onDone }: { doc: Doc; onDone: () => void }) {
   return (
     <form
       className="grid gap-4"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        if (run((state, ctx) => docAction(state, doc.id, "forward", { toOfficeId, remarks }, ctx)))
+        if (await run("docAction", doc.id, "forward", { toOfficeId, remarks }))
           toast.success(t("Forwarded."));
         onDone();
       }}

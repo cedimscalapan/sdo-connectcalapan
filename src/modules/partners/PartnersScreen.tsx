@@ -107,13 +107,9 @@ export function PartnersScreen() {
         ) : (
           <form
             className="grid gap-4"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              if (
-                run((state, ctx) =>
-                  proposePartner(state, { name, sector, project, received, contact }, ctx),
-                )
-              )
+              if (await run("proposePartner", { name, sector, project, received, contact }))
                 setSent(true);
             }}
           >

@@ -5,12 +5,12 @@ import { LoginScreen } from "@/modules/auth/LoginScreen";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Choose a role · SDO-ConnectCalapan" },
-      { name: "description", content: "Demo role picker for the SDO-ConnectCalapan prototype." },
-      { property: "og:title", content: "Choose a role · SDO-ConnectCalapan" },
+      { title: "Workspaces · SDO-ConnectCalapan" },
+      { name: "description", content: "Open your assigned SDO ConnectCalapan workspace." },
+      { property: "og:title", content: "Workspaces · SDO-ConnectCalapan" },
       {
         property: "og:description",
-        content: "Demo role picker for the SDO-ConnectCalapan prototype.",
+        content: "Open your assigned SDO ConnectCalapan workspace.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

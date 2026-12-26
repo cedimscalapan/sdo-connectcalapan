@@ -1,4 +1,14 @@
-import { Bell, CalendarOff, ClipboardList, Download, Handshake, ListChecks, Trash2 } from "lucide-react";
+import { StaffAccess } from "./StaffAccess";
+import { OfficeForm } from "@/lib/OfficeForm";
+import {
+  Bell,
+  CalendarOff,
+  ClipboardList,
+  Download,
+  Handshake,
+  ListChecks,
+  Trash2,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -19,10 +29,21 @@ import { flags } from "@/lib/flags";
 import { useApp } from "@/lib/store";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BigButton, EmptyState, Field, PageHeader, Panel, Pill, RoleGate, SelectInput, TextInput } from "@/modules/shared/ui";
+import {
+  BigButton,
+  EmptyState,
+  Field,
+  PageHeader,
+  Panel,
+  Pill,
+  RoleGate,
+  SelectInput,
+  TextInput,
+} from "@/modules/shared/ui";
 
 const TABS: [string, string][] = [
   ["overview", "Overview"],
+  ["access", "Staff access"],
   ["partners", "Partners"],
   ["catalog", "Offices and services"],
   ["holidays", "Holidays"],
@@ -38,9 +59,19 @@ export function AdminScreen() {
   );
 }
 
-function Stat({ label, value, alert = false }: { label: string; value: string | number; alert?: boolean }) {
+function Stat({
+  label,
+  value,
+  alert = false,
+}: {
+  label: string;
+  value: string | number;
+  alert?: boolean;
+}) {
   return (
-    <div className={`rounded-2xl border-2 p-3 shadow-card ${alert ? "border-accent-foreground bg-accent text-accent-foreground" : "border-border bg-card"}`}>
+    <div
+      className={`rounded-2xl border-2 p-3 shadow-card ${alert ? "border-accent-foreground bg-accent text-accent-foreground" : "border-border bg-card"}`}
+    >
       <p className="text-3xl font-bold leading-none">{value}</p>
       <p className="mt-1 text-sm font-bold">{label}</p>
     </div>
@@ -48,14 +79,26 @@ function Stat({ label, value, alert = false }: { label: string; value: string | 
 }
 
 /** A light bar chart drawn with plain boxes, so it follows the data instantly. */
-function Bars({ rows, max }: { rows: { label: string; value: number; text: string }[]; max: number }) {
+function Bars({
+  rows,
+  max,
+}: {
+  rows: { label: string; value: number; text: string }[];
+  max: number;
+}) {
   return (
     <ul className="grid gap-1.5">
       {rows.map((r) => (
-        <li key={r.label} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-2 text-sm">
+        <li
+          key={r.label}
+          className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-2 text-sm"
+        >
           <span className="truncate font-bold">{r.label}</span>
           <span className="h-5 overflow-hidden rounded-full bg-muted" aria-hidden>
-            <span className="block h-full rounded-full bg-primary" style={{ width: `${max > 0 ? Math.max(2, (r.value / max) * 100) : 0}%` }} />
+            <span
+              className="block h-full rounded-full bg-primary"
+              style={{ width: `${max > 0 ? Math.max(2, (r.value / max) * 100) : 0}%` }}
+            />
           </span>
           <span className="w-10 text-right font-bold">{r.text}</span>
         </li>
@@ -69,7 +112,8 @@ function Admin() {
   const [now] = useState(() => Date.now());
   const m = metrics(s, now);
   const today = ymd(new Date(now));
-  const exportMock = (kind: string) => toast.info(t("Mock export: a {kind} report would download here.", { kind }));
+  const exportMock = (kind: string) =>
+    toast.info(t("Mock export: a {kind} report would download here.", { kind }));
 
   return (
     <div>
@@ -77,12 +121,19 @@ function Admin() {
       <Tabs defaultValue="overview">
         <TabsList className="mb-4 flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl p-1">
           {TABS.map(([id, label]) => (
-            <TabsTrigger key={id} value={id} className="min-h-11 shrink-0 rounded-lg px-3 text-base font-bold">
+            <TabsTrigger
+              key={id}
+              value={id}
+              className="min-h-11 shrink-0 rounded-lg px-3 text-base font-bold"
+            >
               {t(label)}
             </TabsTrigger>
           ))}
         </TabsList>
 
+        <TabsContent value="access">
+          <StaffAccess />
+        </TabsContent>
         <TabsContent value="overview" className="grid gap-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat label={t("Pending documents")} value={m.pendingDocs} />
@@ -98,20 +149,37 @@ function Admin() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Panel>
               <h2 className="mb-2 text-xl font-bold">{t("Busiest offices")}</h2>
-              <Bars max={m.busiest[0]?.count ?? 0} rows={m.busiest.slice(0, 6).map((b) => ({ label: b.name, value: b.count, text: String(b.count) }))} />
+              <Bars
+                max={m.busiest[0]?.count ?? 0}
+                rows={m.busiest
+                  .slice(0, 6)
+                  .map((b) => ({ label: b.name, value: b.count, text: String(b.count) }))}
+              />
             </Panel>
             <Panel>
               <h2 className="mb-2 text-xl font-bold">{t("Peak hours")}</h2>
               <Bars
                 max={Math.max(...m.peak.map((p) => p.count))}
-                rows={m.peak.map((p) => ({ label: `${p.hour > 12 ? p.hour - 12 : p.hour}:00 ${p.hour >= 12 ? "PM" : "AM"}`, value: p.count, text: String(p.count) }))}
+                rows={m.peak.map((p) => ({
+                  label: `${p.hour > 12 ? p.hour - 12 : p.hour}:00 ${p.hour >= 12 ? "PM" : "AM"}`,
+                  value: p.count,
+                  text: String(p.count),
+                }))}
               />
             </Panel>
             <Panel>
               <h2 className="mb-2 text-xl font-bold">{t("Satisfaction by office")}</h2>
-              <Bars max={5} rows={m.satisfaction.map((x) => ({ label: x.name, value: x.score, text: x.score.toFixed(1) }))} />
+              <Bars
+                max={5}
+                rows={m.satisfaction.map((x) => ({
+                  label: x.name,
+                  value: x.score,
+                  text: x.score.toFixed(1),
+                }))}
+              />
               <p className="mt-2 text-sm text-muted-foreground">
-                {t("{n} survey answers", { n: s.surveys.length })} · {t("{n}% know the Citizen's Charter", { n: m.ccAware })}
+                {t("{n} survey answers", { n: s.surveys.length })} ·{" "}
+                {t("{n}% know the Citizen's Charter", { n: m.ccAware })}
               </p>
             </Panel>
             <Panel>
@@ -136,25 +204,47 @@ function Admin() {
 
           <Panel>
             <h2 className="text-xl font-bold">{t("You said, we did")}</h2>
-            <p className="mb-3 text-base text-muted-foreground">{t("Low ratings (1 or 2) become follow-up tasks for the office head.")}</p>
-            {s.tasks.length === 0 && <EmptyState icon={ListChecks} title={t("No follow-up tasks")} />}
+            <p className="mb-3 text-base text-muted-foreground">
+              {t("Low ratings (1 or 2) become follow-up tasks for the office head.")}
+            </p>
+            {s.tasks.length === 0 && (
+              <EmptyState icon={ListChecks} title={t("No follow-up tasks")} />
+            )}
             <ul className="grid gap-3">
               {s.tasks.map((task) => (
-                <TaskRow key={task.id} id={task.id} office={officeName(s, task.officeId)} said={task.said} did={task.did} open={task.open} when={fmtDateTime(task.at, lang)} />
+                <TaskRow
+                  key={task.id}
+                  id={task.id}
+                  office={officeName(s, task.officeId)}
+                  said={task.said}
+                  did={task.did}
+                  open={task.open}
+                  when={fmtDateTime(task.at, lang)}
+                />
               ))}
             </ul>
           </Panel>
         </TabsContent>
 
         <TabsContent value="partners" className="grid gap-3">
-          <p className="text-base text-muted-foreground">{t("Nothing is public until approved. Never publish learners' photos or personal data.")}</p>
-          {s.partners.length === 0 && <EmptyState icon={Handshake} title={t("No partner projects to show yet")} />}
+          <p className="text-base text-muted-foreground">
+            {t(
+              "Nothing is public until approved. Never publish learners' photos or personal data.",
+            )}
+          </p>
+          {s.partners.length === 0 && (
+            <EmptyState icon={Handshake} title={t("No partner projects to show yet")} />
+          )}
           {s.partners.map((p) => (
             <Panel key={p.id} className="grid gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-bold">{p.name}</h2>
-                <Pill tone={p.approved ? "ok" : "warn"}>{p.approved ? t("Approved") : t("Proposed")}</Pill>
-                <Pill tone={p.isPublic ? "info" : "muted"}>{p.isPublic ? t("Public") : t("Private")}</Pill>
+                <Pill tone={p.approved ? "ok" : "warn"}>
+                  {p.approved ? t("Approved") : t("Proposed")}
+                </Pill>
+                <Pill tone={p.isPublic ? "info" : "muted"}>
+                  {p.isPublic ? t("Public") : t("Private")}
+                </Pill>
               </div>
               <p className="text-base">{p.project}</p>
               {p.received && <p className="text-sm text-muted-foreground">{p.received}</p>}
@@ -164,9 +254,15 @@ function Admin() {
                 </p>
               )}
               <div className="flex flex-wrap items-center gap-3">
-                {!p.approved && <BigButton onClick={() => run((state, ctx) => approvePartner(state, p.id, ctx))}>{t("Approve")}</BigButton>}
+                {!p.approved && (
+                  <BigButton onClick={() => run("approvePartner", p.id)}>{t("Approve")}</BigButton>
+                )}
                 <label className="flex min-h-11 items-center gap-2 text-base font-bold">
-                  <Switch checked={p.isPublic} disabled={!p.approved} onCheckedChange={(v) => run((state, ctx) => setPartnerPublic(state, p.id, v, ctx))} />
+                  <Switch
+                    checked={p.isPublic}
+                    disabled={!p.approved}
+                    onCheckedChange={(v) => run("setPartnerPublic", p.id, v)}
+                  />
                   {t("Show to the public")}
                 </label>
               </div>
@@ -183,12 +279,16 @@ function Admin() {
         </TabsContent>
 
         <TabsContent value="notices" className="grid gap-2">
-          {s.notifications.length === 0 && <EmptyState icon={Bell} title={t("No notifications yet")} />}
+          {s.notifications.length === 0 && (
+            <EmptyState icon={Bell} title={t("No notifications yet")} />
+          )}
           {s.notifications.map((n) => (
             <Panel key={n.id} className="text-base">
               <div className="flex flex-wrap items-center gap-2">
                 <strong>{t(n.title)}</strong>
-                <Pill tone={n.channel === "sms" ? "warn" : "info"}>{n.channel === "sms" ? t("Mock SMS") : t("In-app")}</Pill>
+                <Pill tone={n.channel === "sms" ? "warn" : "info"}>
+                  {n.channel === "sms" ? t("Mock SMS") : t("In-app")}
+                </Pill>
               </div>
               <p>{n.body}</p>
               <p className="text-sm text-muted-foreground">{fmtDateTime(n.at, lang)}</p>
@@ -197,7 +297,9 @@ function Admin() {
         </TabsContent>
 
         <TabsContent value="audit">
-          {s.audit.length === 0 && <EmptyState icon={ClipboardList} title={t("Nothing logged yet")} />}
+          {s.audit.length === 0 && (
+            <EmptyState icon={ClipboardList} title={t("Nothing logged yet")} />
+          )}
           <ul className="grid gap-1.5">
             {s.audit.slice(0, 100).map((a) => (
               <li key={a.id} className="rounded-xl border-2 border-border bg-card p-2 text-sm">
@@ -216,11 +318,27 @@ function Admin() {
   );
 }
 
-function TaskRow({ id, office, said, did, open, when }: { id: string; office: string; said: string; did: string; open: boolean; when: string }) {
+function TaskRow({
+  id,
+  office,
+  said,
+  did,
+  open,
+  when,
+}: {
+  id: string;
+  office: string;
+  said: string;
+  did: string;
+  open: boolean;
+  when: string;
+}) {
   const { t, run } = useApp();
   const [text, setText] = useState("");
   return (
-    <li className={`rounded-xl border-2 p-3 text-base ${open ? "border-accent-foreground" : "border-border"}`}>
+    <li
+      className={`rounded-xl border-2 p-3 text-base ${open ? "border-accent-foreground" : "border-border"}`}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <strong>{office}</strong>
         <Pill tone={open ? "warn" : "ok"}>{open ? t("Open") : t("Closed")}</Pill>
@@ -234,10 +352,16 @@ function TaskRow({ id, office, said, did, open, when }: { id: string; office: st
           className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]"
           onSubmit={(e) => {
             e.preventDefault();
-            run((state, ctx) => resolveTask(state, id, text, ctx));
+            run("resolveTask", id, text);
           }}
         >
-          <TextInput aria-label={t("What did the office do?")} placeholder={t("What did the office do?")} required value={text} onChange={(e) => setText(e.target.value)} />
+          <TextInput
+            aria-label={t("What did the office do?")}
+            placeholder={t("What did the office do?")}
+            required
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
           <BigButton type="submit">{t("Close task")}</BigButton>
         </form>
       ) : (
@@ -258,6 +382,10 @@ function CatalogEditor() {
   if (!office) return null;
   return (
     <div className="grid gap-4">
+      <details>
+        <summary>Add office</summary>
+        <OfficeForm run={run} />
+      </details>
       <Field label={t("Office")} htmlFor="cat-office">
         <SelectInput id="cat-office" value={officeId} onChange={(e) => setOfficeId(e.target.value)}>
           {s.offices.map((o) => (
@@ -269,27 +397,72 @@ function CatalogEditor() {
       </Field>
       <Panel className="grid gap-3 sm:grid-cols-2">
         <Field label={t("Head")} htmlFor="cat-head">
-          <TextInput id="cat-head" value={office.head} onChange={(e) => run((state, ctx) => updateOffice(state, office.id, { head: e.target.value }, ctx))} />
+          <TextInput
+            id="cat-head"
+            key={office.id + "head"}
+            defaultValue={office.head}
+            onBlur={(e) =>
+              e.target.value !== office.head &&
+              run("updateOffice", office.id, { head: e.target.value })
+            }
+          />
         </Field>
         <Field label={t("Contact")} htmlFor="cat-phone">
-          <TextInput id="cat-phone" value={office.phone} onChange={(e) => run((state, ctx) => updateOffice(state, office.id, { phone: e.target.value }, ctx))} />
+          <TextInput
+            id="cat-phone"
+            key={office.id + "phone"}
+            defaultValue={office.phone}
+            onBlur={(e) =>
+              e.target.value !== office.phone &&
+              run("updateOffice", office.id, { phone: e.target.value })
+            }
+          />
         </Field>
         <Field label={t("Opens")} htmlFor="cat-open">
-          <TextInput id="cat-open" type="time" step={1800} value={office.open} onChange={(e) => e.target.value && run((state, ctx) => updateOffice(state, office.id, { open: e.target.value }, ctx))} />
+          <TextInput
+            id="cat-open"
+            type="time"
+            step={1800}
+            key={office.id + "open"}
+            defaultValue={office.open}
+            onBlur={async (e) =>
+              e.target.value !== office.open &&
+              e.target.value &&
+              (await run("updateOffice", office.id, { open: e.target.value }))
+            }
+          />
         </Field>
         <Field label={t("Closes")} htmlFor="cat-close">
-          <TextInput id="cat-close" type="time" step={1800} value={office.close} onChange={(e) => e.target.value && run((state, ctx) => updateOffice(state, office.id, { close: e.target.value }, ctx))} />
+          <TextInput
+            id="cat-close"
+            type="time"
+            step={1800}
+            key={office.id + "close"}
+            defaultValue={office.close}
+            onBlur={async (e) =>
+              e.target.value !== office.close &&
+              e.target.value &&
+              (await run("updateOffice", office.id, { close: e.target.value }))
+            }
+          />
         </Field>
       </Panel>
       <Panel>
         <h2 className="mb-2 text-xl font-bold">{t("Services")}</h2>
         <ul className="grid gap-2">
           {office.services.map((x) => (
-            <li key={x.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl bg-muted p-2 text-base">
+            <li
+              key={x.id}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl bg-muted p-2 text-base"
+            >
               <span className="min-w-0">
                 <strong>{x.name}</strong> · {t("About {n} minutes", { n: x.minutes })}
               </span>
-              <BigButton variant="outline" aria-label={t("Remove {name}", { name: x.name })} onClick={() => run((state, ctx) => removeService(state, office.id, x.id, ctx))}>
+              <BigButton
+                variant="outline"
+                aria-label={t("Remove {name}", { name: x.name })}
+                onClick={() => run("removeService", office.id, x.id)}
+              >
                 <Trash2 aria-hidden />
               </BigButton>
             </li>
@@ -297,16 +470,28 @@ function CatalogEditor() {
         </ul>
         <form
           className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_auto] sm:items-end"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            if (run((state, ctx) => addService(state, office.id, name, Number(minutes) || 15, ctx))) setName("");
+            if (await run("addService", office.id, name, Number(minutes) || 15)) setName("");
           }}
         >
           <Field label={t("New service")} htmlFor="cat-svc">
-            <TextInput id="cat-svc" required value={name} onChange={(e) => setName(e.target.value)} />
+            <TextInput
+              id="cat-svc"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </Field>
           <Field label={t("Minutes")} htmlFor="cat-min">
-            <TextInput id="cat-min" type="number" min={5} step={5} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+            <TextInput
+              id="cat-min"
+              type="number"
+              min={5}
+              step={5}
+              value={minutes}
+              onChange={(e) => setMinutes(e.target.value)}
+            />
           </Field>
           <BigButton type="submit">{t("Add service")}</BigButton>
         </form>
@@ -322,33 +507,51 @@ function HolidayEditor({ today }: { today: string }) {
   const upcoming = s.holidays.filter((h) => h.date >= today);
   return (
     <div className="grid gap-4">
-      <p className="text-base text-muted-foreground">{t("No one can book on these dates. Weekends are always closed.")}</p>
+      <p className="text-base text-muted-foreground">
+        {t("No one can book on these dates. Weekends are always closed.")}
+      </p>
       <form
         className="grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-end"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          if (run((state, ctx) => addHoliday(state, { date, name }, ctx))) {
+          if (await run("addHoliday", { date, name })) {
             setDate("");
             setName("");
           } else toast.error(t("That date is already blocked."));
         }}
       >
         <Field label={t("Date")} htmlFor="h-date">
-          <TextInput id="h-date" type="date" required min={today} value={date} onChange={(e) => setDate(e.target.value)} />
+          <TextInput
+            id="h-date"
+            type="date"
+            required
+            min={today}
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
         </Field>
         <Field label={t("Reason")} htmlFor="h-name">
           <TextInput id="h-name" required value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <BigButton type="submit">{t("Block this date")}</BigButton>
       </form>
-      {upcoming.length === 0 && <EmptyState icon={CalendarOff} title={t("No blocked dates ahead")} />}
+      {upcoming.length === 0 && (
+        <EmptyState icon={CalendarOff} title={t("No blocked dates ahead")} />
+      )}
       <ul className="grid gap-2">
         {upcoming.map((h) => (
-          <li key={h.date} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border-2 border-border bg-card p-3 text-base">
+          <li
+            key={h.date}
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border-2 border-border bg-card p-3 text-base"
+          >
             <span>
               <strong>{fmtDate(h.date, lang)}</strong> {h.date.slice(0, 4)} · {h.name}
             </span>
-            <BigButton variant="outline" aria-label={t("Remove {name}", { name: h.name })} onClick={() => run((state, ctx) => removeHoliday(state, h.date, ctx))}>
+            <BigButton
+              variant="outline"
+              aria-label={t("Remove {name}", { name: h.name })}
+              onClick={() => run("removeHoliday", h.date)}
+            >
               <Trash2 aria-hidden />
             </BigButton>
           </li>

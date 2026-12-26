@@ -1,3 +1,4 @@
+import { Attachment } from "@/lib/records";
 import { isOverdue, officeName } from "@/lib/actions";
 import { fmtDate, fmtDateTime, ymd } from "@/lib/dates";
 import { useApp } from "@/lib/store";
@@ -28,6 +29,7 @@ export function DocSummary({ doc }: { doc: Doc }) {
     <div className="min-w-0">
       <p className="font-mono text-base font-bold">{doc.tracking}</p>
       <p className="text-lg font-bold leading-snug">{doc.subject}</p>
+      <Attachment doc={doc} />
       <p className="text-sm text-muted-foreground">
         {doc.type || t("Not yet encoded")} {doc.source && <>· {doc.source}</>} · {t("Now at")}:{" "}
         {officeName(s, doc.officeId)}

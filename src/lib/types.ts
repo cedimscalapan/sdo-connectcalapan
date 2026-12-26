@@ -27,6 +27,7 @@ export interface Office {
 }
 
 export interface Person {
+  accountId?: string;
   id: string;
   name: string;
   phone: string;
@@ -110,6 +111,7 @@ export interface DocEvent {
 }
 
 export interface Doc {
+  filePath?: string;
   id: string;
   tracking: string;
   token: string;
@@ -184,6 +186,7 @@ export interface AuditEntry {
 }
 
 export interface State {
+  occupied?: string[];
   offices: Office[];
   people: Person[];
   appointments: Appointment[];

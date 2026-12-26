@@ -1,3 +1,6 @@
+import { Navigate } from "@tanstack/react-router";
+import { roleHome } from "@/modules/shared/ui";
+import { useApp } from "@/lib/store";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { HomeScreen } from "@/modules/home/HomeScreen";
@@ -25,5 +28,10 @@ export const Route = createFileRoute("/")({
 });
 
 function Page() {
-  return <HomeScreen />;
+  const { session } = useApp();
+  return session.role === "public" ? (
+    <HomeScreen />
+  ) : (
+    <Navigate to={roleHome(session.role)} replace />
+  );
 }

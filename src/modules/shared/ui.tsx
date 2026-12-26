@@ -226,12 +226,12 @@ export function RoleGate({ allow, children }: { allow: Role[]; children: ReactNo
       title={t("This screen is for {roles}", {
         roles: allow.map((r) => t(ROLE_LABEL[r])).join(", "),
       })}
-      text={t("You are signed in as {role}. Switch role to open it.", {
+      text={t("You are signed in as {role}. Ask an administrator if you need access.", {
         role: t(ROLE_LABEL[session.role]),
       })}
     >
       <BigButton asChild className="mt-2">
-        <Link to="/login">{t("Switch role")}</Link>
+        <Link to="/login">{t("My workspaces")}</Link>
       </BigButton>
     </EmptyState>
   );

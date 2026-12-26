@@ -1,3 +1,5 @@
+import { request } from "@/lib/records";
+import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { Clock, HeartHandshake, SearchX } from "lucide-react";
 import { useState } from "react";
@@ -38,7 +40,26 @@ export function SurveyScreen({
   const [comment, setComment] = useState("");
   const [sent, setSent] = useState<number | null>(null);
 
-  const { gate, visit } = surveyGate(s, token);
+  const [remote, lookup] = useState<{
+    token: string;
+    gate: string;
+    visit: { officeId: string } | null;
+  }>();
+  useEffect(() => {
+    let live = true;
+    if (token)
+      request("surveyGate", [token])
+        .then((r) => {
+          if (live) lookup({ ...r.result, token });
+        })
+        .catch(() => {
+          if (live) lookup({ token, gate: "not_found", visit: null });
+        });
+    return () => {
+      live = false;
+    };
+  }, [token]);
+  const { gate, visit } = remote?.token === token ? remote : surveyGate(s, token);
   const mine = me
     ? s.visits.filter((v) => v.personId === me.id && v.status === "complete" && !v.surveyDone)
     : [];
@@ -171,12 +192,10 @@ export function SurveyScreen({
       {header}
       <form
         className="grid gap-4"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           if (rating === 0 || aware === null) return;
-          const result = run((state, ctx) =>
-            submitSurvey(state, { token, rating, ccAware: aware, comment }, ctx),
-          );
+          const result = await run("submitSurvey", { token, rating, ccAware: aware, comment });
           if (result === "ok") setSent(rating);
         }}
       >

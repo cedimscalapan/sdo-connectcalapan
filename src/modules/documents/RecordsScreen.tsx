@@ -104,9 +104,9 @@ function Records() {
       />
       <form
         className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          const hit = run((state, ctx) => recordScan(state, query, ctx));
+          const hit = await run("recordScan", query);
           if (hit?.kind === "document") {
             setOpenId(hit.id);
             toast.info(t("Scan recorded. The status did not change."));
@@ -281,17 +281,17 @@ function DocDetail({ doc }: { doc: Doc }) {
       {doc.status === "Received" && (
         <form
           className="grid gap-3 rounded-xl border-2 border-border p-3"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             if (
-              run((state, ctx) =>
-                encodeDocument(
-                  state,
-                  doc.id,
-                  { type, source, subject, urgency, dueDate, toOfficeId },
-                  ctx,
-                ),
-              )
+              await run("encodeDocument", doc.id, {
+                type,
+                source,
+                subject,
+                urgency,
+                dueDate,
+                toOfficeId,
+              })
             )
               toast.success(t("Encoded and routed."));
           }}
@@ -371,14 +371,12 @@ function DocDetail({ doc }: { doc: Doc }) {
           <BigButton
             key={a.action}
             variant={a.action === "archive" ? "outline" : "default"}
-            onClick={() => {
+            onClick={async () => {
               if (
-                run((state, ctx) =>
-                  docAction(state, doc.id, a.action, { toOfficeId: null, remarks: "" }, ctx),
-                ) &&
+                (await run("docAction", doc.id, a.action, { toOfficeId: null, remarks: "" })) &&
                 a.action === "ready"
               )
-                toast.success(t("Owner notified in the app and by mock SMS."));
+                toast.success(t("Owner notified in the app."));
             }}
           >
             {t(a.label)}
@@ -397,13 +395,20 @@ function CounterForm({ onDone }: { onDone: (doc: Doc) => void }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [subject, setSubject] = useState("");
+  const [attachment, setAttachment] = useState<File>();
   return (
     <form
       className="grid gap-4"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        const doc = run((state, ctx) =>
-          submitDocument(state, { name, phone, email: "", subject, fileName: "" }, ctx),
+        if (attachment && attachment.size > 5242880) {
+          toast.error("Choose a file under 5 MB.");
+          return;
+        }
+        const doc = await run(
+          "submitDocument",
+          { name, phone, email: "", subject, fileName: "" },
+          attachment,
         );
         if (doc) onDone(doc);
         else toast.error(t("Please enter the name, mobile number and subject."));
@@ -436,6 +441,14 @@ function CounterForm({ onDone }: { onDone: (doc: Doc) => void }) {
           onChange={(e) => setSubject(e.target.value)}
         />
       </Field>
+      <label>
+        Scanned copy (PDF, JPEG or PNG, up to 5 MB)
+        <input
+          type="file"
+          accept="application/pdf,image/png,image/jpeg"
+          onChange={(e) => setAttachment(e.target.files?.[0])}
+        />
+      </label>
       <BigButton type="submit">{t("Create tracking number")}</BigButton>
     </form>
   );

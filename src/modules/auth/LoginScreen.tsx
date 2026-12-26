@@ -5,7 +5,6 @@ import {
   Inbox,
   LayoutDashboard,
   UserRound,
-  UserRoundCheck,
   type LucideIcon,
 } from "lucide-react";
 
@@ -27,18 +26,11 @@ const CHOICES: Choice[] = [
     id: "guest",
     role: "public",
     registered: false,
-    label: "Public: Guest",
-    text: "Book, check in, track and answer surveys without an account",
+    label: "My services",
+    text: "Book, check in, track and answer surveys with your account",
     icon: UserRound,
   },
-  {
-    id: "registered",
-    role: "public",
-    registered: true,
-    label: "Public: Registered",
-    text: "Saved details, history and notifications",
-    icon: UserRoundCheck,
-  },
+
   {
     id: "frontdesk",
     role: "frontdesk",
@@ -74,31 +66,35 @@ const CHOICES: Choice[] = [
 ];
 
 export function LoginScreen() {
-  const { t, s, session, setSession } = useApp();
+  const { t, s, session, setSession, sync } = useApp();
   const navigate = useNavigate();
   const current =
     session.role === "public" ? (session.registered ? "registered" : "guest") : session.role;
 
   return (
     <div>
-      <PageHeader title={t("Choose a role")} subtitle={t("Demo sign-in. No password needed.")} />
-      <div className="mb-4 max-w-sm">
-        <Field label={t("Office (for Office Staff)")} htmlFor="staff-office">
-          <SelectInput
-            id="staff-office"
-            value={session.officeId}
-            onChange={(e) => setSession({ officeId: e.target.value })}
-          >
-            {s.offices.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name}
-              </option>
-            ))}
-          </SelectInput>
-        </Field>
-      </div>
+      <PageHeader title={t("My workspaces")} subtitle={t("Choose a workspace for this session.")} />
+      {sync.snapshot?.role === "admin" && (
+        <div className="mb-4 max-w-sm">
+          <Field label={t("Office (for Office Staff)")} htmlFor="staff-office">
+            <SelectInput
+              id="staff-office"
+              value={session.officeId}
+              onChange={(e) => setSession({ officeId: e.target.value })}
+            >
+              {s.offices.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </SelectInput>
+          </Field>
+        </div>
+      )}
       <ul className="grid gap-3 sm:grid-cols-2">
-        {CHOICES.map((c) => (
+        {CHOICES.filter((c) =>
+          sync.snapshot?.role === "admin" ? c.role !== "public" : c.role === sync.snapshot?.role,
+        ).map((c) => (
           <li key={c.id}>
             <button
               type="button"

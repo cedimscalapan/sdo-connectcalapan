@@ -85,7 +85,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const kiosk = pathname === "/survey" && search.kiosk === true;
   const menu = [
     ...MENUS[session.role],
-    ...(me ? [{ to: "/account", label: "My account", icon: UserRound } satisfies MenuItem] : []),
+    ...(session.role === "public" && sync.snapshot?.email
+      ? [{ to: "/account", label: "My account", icon: UserRound } satisfies MenuItem]
+      : []),
   ];
   const unread = me
     ? s.notifications.filter((n) => n.personId === me.id && !n.read && n.channel === "in-app")
@@ -148,13 +150,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto flex w-full max-w-4xl items-center gap-2 px-4 pb-2 text-sm">
             <span className="truncate">
               {t("Role")}: <strong>{t(ROLE_LABEL[session.role])}</strong>
-              {session.role === "public" && <> · {me ? me.name : t("Guest")}</>}
+              {session.role === "public" && (
+                <> · {me?.name ?? sync.snapshot?.email ?? t("Guest")}</>
+              )}
             </span>
             <Link
               to="/login"
               className="ml-auto shrink-0 rounded-full bg-primary-foreground px-3 py-1 font-bold text-primary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent"
             >
-              {t("Switch role")}
+              {sync.snapshot?.email ? "Workspaces" : "Sign in"}
             </Link>
           </div>
         )}
@@ -184,15 +188,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       )}
 
-      <section aria-label="Shared demo sync" className="border-b border-border bg-secondary px-4 py-2 text-sm print:hidden">
-        <div className="mx-auto max-w-4xl" role="status" aria-live="polite">
-          <strong>{!sync.online ? "Offline" : sync.busy ? "Syncing" : sync.pending ? "Pending sync" : "Shared demo connected"}</strong>
-          {" · "}{sync.pending ? `${sync.pending} pending change(s). Results are provisional until synced.` : "Dummy data only. Everyone can switch roles and edit shared records."}
-          {!sync.online && " Offline changes stay on this device until it reconnects."}
-          {sync.error && <p role="alert" className="mt-1 font-bold">{sync.error}</p>}
-          <button type="button" className="mr-4 mt-1 min-h-9 font-bold underline" onClick={() => void sync.retry()}>Retry sync</button>
-          {sync.conflict && <button type="button" className="min-h-9 font-bold underline" onClick={() => void sync.discard()}>Discard pending changes and reload</button>}
-        </div>
+      <section
+        aria-live="polite"
+        className="mx-auto w-full max-w-4xl px-4 pt-2 text-sm print:hidden"
+      >
+        {sync.error || (sync.pending ? "Saving…" : "")}{" "}
+        <button className="underline" onClick={() => void sync.retry()}>
+          Refresh
+        </button>
       </section>
 
       <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 pb-28 pt-5 print:p-0">
@@ -214,9 +217,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             </>
           )}
-          <p className="w-full text-sm text-muted-foreground">
-            {t("Demo prototype. All names and records are dummy data.")}
-          </p>
+          <p className="w-full text-sm text-muted-foreground">{t("SDO ConnectCalapan")}</p>
         </div>
       </footer>
 

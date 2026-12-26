@@ -72,24 +72,19 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
     setTime(slotsFor(s, officeId, d, now).find((x) => x.free)?.time ?? "");
   }
 
-  function submit(quick: boolean) {
-    const result = run((state, ctx) =>
-      bookAppointment(
-        state,
-        {
-          name: known?.name ?? name,
-          phone: known?.phone ?? phone,
-          email: known?.email ?? email,
-          officeId,
-          serviceId,
-          date,
-          time,
-          priority,
-          consent: quick ? true : consent,
-        },
-        ctx,
-      ),
-    );
+  async function submit() {
+    const result = await run("bookAppointment", {
+      name: known?.name ?? name,
+      phone: known?.phone ?? phone,
+      email: known?.email ?? email,
+      officeId,
+      serviceId,
+      date,
+      time,
+      priority,
+      consent,
+    });
+    if (!result) return;
     if (result.ok) {
       setDone(result.appointment);
       setError("");
@@ -182,10 +177,10 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
                 {office.name} · {service?.name} · {fmtDate(date, lang)} · {fmtClock(time, lang)}
               </p>
               <p className="text-sm">
-                {t("Uses the details and privacy consent saved in your account.")}
+                {t("Uses your saved details. Confirm your privacy consent on the next step.")}
               </p>
-              <BigButton className="mt-3" onClick={() => submit(true)}>
-                {t("Book this now")}
+              <BigButton className="mt-3" onClick={() => setStep(3)}>
+                {t("Review and book")}
               </BigButton>
             </Panel>
           )}
@@ -334,7 +329,7 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            submit(false);
+            submit();
           }}
         >
           <Panel className="bg-secondary text-secondary-foreground">

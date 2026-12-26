@@ -3,7 +3,7 @@ export const flags = {
   /** Survey kiosk mode at the exit. */
   kioskMode: true,
   /** Mock SMS copies of "Ready for pickup" notices (nothing is really sent). */
-  mockSms: true,
+  mockSms: false,
   /** Optional "Served" tap per office for multi-office visits. */
   visitTrail: true,
   /** Partners list and "Propose a collaboration" form. */
@@ -11,5 +11,5 @@ export const flags = {
   /** Accessible-route toggle in the directory. */
   accessibleRoutes: true,
   /** Mock PDF / Excel export buttons on the admin dashboard. */
-  mockExports: true,
+  mockExports: false,
 } as const;

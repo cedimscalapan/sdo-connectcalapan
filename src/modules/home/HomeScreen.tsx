@@ -74,7 +74,7 @@ export function HomeScreen() {
       </h1>
       <p className="mt-1 text-base text-muted-foreground">
         {isPublic
-          ? t("No account needed. Choose what you want to do.")
+          ? t("Choose a service to get started.")
           : t("Your work screens are below.")}
       </p>
 

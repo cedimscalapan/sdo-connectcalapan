@@ -1,3 +1,4 @@
+import { Attachment } from "@/lib/records";
 import { FileSearch, SearchX, Send } from "lucide-react";
 import { useState } from "react";
 
@@ -29,7 +30,7 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
-  const [fileName, setFileName] = useState("");
+  const [file, setFile] = useState<File>();
   const [error, setError] = useState("");
   const [made, setMade] = useState<Doc | null>(null);
   const known = me ?? (phone || email ? matchPerson(s, phone, email) : null);
@@ -44,7 +45,7 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
     <div>
       <PageHeader
         title={t("Documents")}
-        subtitle={t("Track a document or submit a new one. No account needed.")}
+        subtitle={t("Track a document or submit a new one. Files are private.")}
       />
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="mb-4 grid h-auto w-full grid-cols-2 rounded-xl p-1">
@@ -114,6 +115,7 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
               <ul className="grid gap-2">
                 {mine.map((d) => (
                   <li key={d.id}>
+                    <Attachment doc={d} />
                     <button
                       type="button"
                       onClick={() => track(d.tracking)}
@@ -149,7 +151,7 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
                   onClick={() => {
                     setMade(null);
                     setSubject("");
-                    setFileName("");
+                    setFile(undefined);
                   }}
                 >
                   {t("Submit another")}
@@ -159,20 +161,22 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
           ) : (
             <form
               className="grid gap-4"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                const doc = run((state, ctx) =>
-                  submitDocument(
-                    state,
-                    {
-                      name: known?.name ?? name,
-                      phone: known?.phone ?? phone,
-                      email: known?.email ?? email,
-                      subject,
-                      fileName,
-                    },
-                    ctx,
-                  ),
+                if (file && file.size > 5242880) {
+                  setError("Choose a file under 5 MB.");
+                  return;
+                }
+                const doc = await run(
+                  "submitDocument",
+                  {
+                    name: known?.name ?? name,
+                    phone: known?.phone ?? phone,
+                    email: known?.email ?? email,
+                    subject,
+                    fileName: file?.name ?? "",
+                  },
+                  file,
                 );
                 if (doc) {
                   setMade(doc);
@@ -245,13 +249,14 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
                 <Field
                   label={t("File (optional)")}
                   htmlFor="d-file"
-                  hint={t("Demo only: the file name is noted, the file itself is not uploaded.")}
+                  hint={t("PDF, PNG or JPEG, up to 5 MB.")}
                 >
                   <input
                     id="d-file"
                     type="file"
+                    accept="application/pdf,image/jpeg,image/png"
                     className="block w-full rounded-xl border-2 border-input bg-card p-2 text-base file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-2 file:font-bold file:text-secondary-foreground"
-                    onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
+                    onChange={(e) => setFile(e.target.files?.[0])}
                   />
                 </Field>
               </Panel>
