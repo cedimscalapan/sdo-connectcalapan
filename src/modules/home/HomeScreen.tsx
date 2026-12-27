@@ -2,7 +2,6 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   CalendarPlus,
-  Clock3,
   Building2,
   FileSearch,
   Handshake,
@@ -23,12 +22,17 @@ interface Tile {
 }
 
 const PUBLIC_TILES: Tile[] = [
-  { to: "/book", label: "Book", text: "Pick an office, a day and a time", icon: CalendarPlus },
+  {
+    to: "/book",
+    label: "Book a visit",
+    text: "Pick an office, a day and a time",
+    icon: CalendarPlus,
+  },
   { to: "/check-in", label: "Check in", text: "Show your code at the entrance", icon: QrCode },
   {
     to: "/documents",
-    label: "Track document",
-    text: "See where your document is",
+    label: "Documents",
+    text: "Submit a file or check its status",
     icon: FileSearch,
   },
   { to: "/directory", label: "Find an office", text: "Map, hours and directions", icon: MapPinned },
@@ -82,9 +86,9 @@ export function HomeScreen() {
 
   return (
     <div>
-      <section className="relative overflow-hidden rounded-3xl border border-border bg-secondary/60 px-5 py-7 sm:px-8 sm:py-9">
+      <section className="service-banner relative overflow-hidden rounded-3xl border border-border bg-secondary/60 px-5 py-7 sm:px-8 sm:py-9">
         <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
-          <Building2 className="size-4" aria-hidden /> {t("SDO Calapan · Online services")}
+          <Building2 className="size-4" aria-hidden /> {t("Online services")}
         </p>
         <h1 className="max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
           {isPublic
@@ -93,23 +97,8 @@ export function HomeScreen() {
               : t("How can we help you today?")
             : t(ROLE_LABEL[session.role])}
         </h1>
-        <p className="mt-1 text-base text-muted-foreground">
-          {isPublic ? t("Choose a service to get started.") : t("Your work screens are below.")}
-        </p>
-
-        <div className="mt-5 flex items-center gap-2 text-xs text-muted-foreground">
-          <Clock3 className="size-4" aria-hidden />{" "}
-          {t("Plan your visit. Keep your reference. Get help when you need it.")}
-        </div>
       </section>
-
-      <div className="mb-4 mt-7 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">
-          {t(isPublic ? "What would you like to do?" : "Your workspace")}
-        </h2>
-        <span className="text-xs text-muted-foreground">{t("Select a service")}</span>
-      </div>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="service-tiles mt-5 grid grid-cols-2 gap-3 sm:gap-4">
         {tiles.map((tile, i) => (
           <BigTile key={tile.label} tile={tile} accent={i === 0} />
         ))}

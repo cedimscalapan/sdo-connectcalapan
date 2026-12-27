@@ -13,7 +13,7 @@ import { BigButton, EmptyState, PageHeader, Panel, TextInput } from "@/modules/s
 import { FloorMap } from "./FloorMap";
 
 export function DirectoryScreen({ presetOffice }: { presetOffice: string | undefined }) {
-  const { s, t, lang } = useApp();
+  const { s, t, lang, sync } = useApp();
   const preset = presetOffice ? officeOf(s, presetOffice) : undefined;
   const [selected, setSelected] = useState<string | null>(preset?.id ?? null);
   const [floor, setFloor] = useState<1 | 2>(preset?.floor ?? 1);
@@ -27,11 +27,13 @@ export function DirectoryScreen({ presetOffice }: { presetOffice: string | undef
     if (!o) return;
     setSelected(id);
     setFloor(o.floor);
+    requestAnimationFrame(() => document.getElementById("office-details")?.focus());
   }
 
   return (
     <div className="grid gap-4">
       <PageHeader
+        back={Boolean(sync.snapshot?.email)}
         title={t("Find an office")}
         subtitle={t("Search by what you need, or tap an office on the map.")}
       />
@@ -55,6 +57,23 @@ export function DirectoryScreen({ presetOffice }: { presetOffice: string | undef
         </div>
       </div>
 
+      {!query.trim() && (
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {s.offices.map((o) => (
+            <button
+              key={o.id}
+              aria-pressed={o.id === selected}
+              onClick={() => pick(o.id)}
+              className="flex items-center justify-between rounded-xl border bg-card px-4 py-3 text-left text-sm font-semibold hover:border-primary aria-pressed:border-primary aria-pressed:bg-secondary"
+            >
+              {o.name}
+              <span className="text-xs text-muted-foreground">
+                {t("Floor")} {o.floor}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
       {query.trim() !== "" && hits.length === 0 && (
         <EmptyState
           icon={SearchX}
@@ -74,7 +93,12 @@ export function DirectoryScreen({ presetOffice }: { presetOffice: string | undef
                 <span className="block text-lg font-bold">{h.serviceName}</span>
                 <span className="block text-base text-primary">
                   {h.office.name} ·{" "}
-                  {t("Floor {floor}, Room {room}", { floor: h.office.floor, room: h.office.room })}
+                  {h.office.room
+                    ? t("Floor {floor}, Room {room}", {
+                        floor: h.office.floor,
+                        room: h.office.room,
+                      })
+                    : t("Floor") + " " + h.office.floor}
                 </span>
               </button>
             </li>
@@ -88,36 +112,47 @@ export function DirectoryScreen({ presetOffice }: { presetOffice: string | undef
             key={n}
             type="button"
             aria-pressed={floor === n}
-            onClick={() => setFloor(n)}
+            onClick={() => {
+              setFloor(n);
+              if (office?.floor !== n) setSelected(null);
+            }}
             className="min-h-12 rounded-xl border-2 border-border bg-card text-base font-bold focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
           >
             {n === 1 ? t("Ground floor") : t("2nd floor")}
           </button>
         ))}
       </div>
+      <p className="text-sm text-muted-foreground">
+        {t("Map positions are approximate. Confirm directions at the front desk.")}
+      </p>
       <FloorMap floor={floor} selected={selected} onSelect={pick} />
 
       {!office && <EmptyState icon={MapPinned} title={t("Tap an office to see its details")} />}
       {office && (
-        <Panel className="grid gap-3" aria-live="polite">
+        <Panel
+          id="office-details"
+          tabIndex={-1}
+          className="grid gap-3 scroll-mt-24"
+          aria-live="polite"
+        >
           <div>
             <h2 className="text-2xl font-bold">{office.name}</h2>
             <p className="text-base text-primary">
-              {t("Floor {floor}, Room {room}", { floor: office.floor, room: office.room })}
+              {office.room
+                ? t("Floor {floor}, Room {room}", { floor: office.floor, room: office.room })
+                : t("Floor") + " " + office.floor}
             </p>
           </div>
           <dl className="grid gap-x-4 gap-y-1 text-base sm:grid-cols-[auto_minmax(0,1fr)]">
             <dt className="font-bold">{t("Head")}</dt>
-            <dd>{office.head}</dd>
+            <dd>{office.head || "—"}</dd>
             <dt className="font-bold">{t("Hours")}</dt>
             <dd>
               {t("Monday to Friday")}, {fmtClock(office.open, lang)} –{" "}
               {fmtClock(office.close, lang)}
             </dd>
             <dt className="font-bold">{t("Contact")}</dt>
-            <dd>
-              {office.phone} · {office.email}
-            </dd>
+            <dd>{[office.phone, office.email].filter(Boolean).join(" · ") || "—"}</dd>
           </dl>
           <div>
             <p className="text-base font-bold">{t("Services and what to bring")}</p>
@@ -127,7 +162,7 @@ export function DirectoryScreen({ presetOffice }: { presetOffice: string | undef
                   <strong>{x.name}</strong>
                   <br />
                   <span className="text-sm text-muted-foreground">
-                    {t("Bring")}: {x.requirements.join(", ")}
+                    {x.requirements.length ? t("Bring") + ": " + x.requirements.join(", ") : ""}
                   </span>
                 </li>
               ))}
@@ -150,11 +185,13 @@ export function DirectoryScreen({ presetOffice }: { presetOffice: string | undef
               ))}
             </ol>
           </div>
-          <BigButton asChild>
-            <Link to="/book" search={{ office: office.id }}>
-              <CalendarPlus aria-hidden /> {t("Book a visit here")}
-            </Link>
-          </BigButton>
+          {sync.snapshot?.role === "public" && (
+            <BigButton asChild>
+              <Link to="/book" search={{ office: office.id }}>
+                <CalendarPlus aria-hidden /> {t("Book a visit here")}
+              </Link>
+            </BigButton>
+          )}
         </Panel>
       )}
     </div>

@@ -2,6 +2,14 @@ import { StaffAccess } from "./StaffAccess";
 import { OfficeForm } from "@/lib/OfficeForm";
 import {
   Bell,
+  FileClock,
+  CalendarDays,
+  Users,
+  Timer,
+  Star,
+  ClipboardCheck,
+  CalendarRange,
+  FileText,
   CalendarOff,
   ClipboardList,
   Download,
@@ -60,6 +68,7 @@ export function AdminScreen() {
 }
 
 function Stat({
+  icon: Icon,
   label,
   value,
   alert = false,
@@ -67,11 +76,13 @@ function Stat({
   label: string;
   value: string | number;
   alert?: boolean;
+  icon?: typeof Bell;
 }) {
   return (
     <div
-      className={`min-w-0 rounded-2xl border p-4 shadow-card ${alert ? "border-accent-foreground bg-accent text-accent-foreground" : "border-border bg-card"}`}
+      className={`metric min-w-0 rounded-2xl border p-4 shadow-card ${alert ? "border-accent-foreground bg-accent text-accent-foreground" : "border-border bg-card"}`}
     >
+      {Icon && <Icon aria-hidden size={19} />}
       <p className="text-3xl font-bold leading-none">{value}</p>
       <p className="mt-1 text-sm font-bold">{label}</p>
     </div>
@@ -86,6 +97,8 @@ function Bars({
   rows: { label: string; value: number; text: string }[];
   max: number;
 }) {
+  if (!rows.some((r) => r.value > 0))
+    return <p className="py-5 text-sm text-muted-foreground">No activity recorded yet.</p>;
   return (
     <ul className="grid gap-1.5">
       {rows.map((r) => (
@@ -94,7 +107,7 @@ function Bars({
           className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-2 text-sm"
         >
           <span className="truncate font-bold">{r.label}</span>
-          <span className="h-5 overflow-hidden rounded-full bg-muted" aria-hidden>
+          <span className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden>
             <span
               className="block h-full rounded-full bg-primary"
               style={{ width: `${max > 0 ? Math.max(2, (r.value / max) * 100) : 0}%` }}
@@ -110,6 +123,7 @@ function Bars({
 function Admin() {
   const { s, t, lang, run } = useApp();
   const [now] = useState(() => Date.now());
+  const [tab, setTab] = useState("overview");
   const m = metrics(s, now);
   const today = ymd(new Date(now));
   const exportMock = (kind: string) =>
@@ -118,8 +132,20 @@ function Admin() {
   return (
     <div>
       <PageHeader title={t("Dashboard")} subtitle={fmtDate(today, lang)} back={false} />
-      <Tabs defaultValue="overview">
-        <TabsList className="mb-4 flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl p-1">
+      <Tabs value={tab} onValueChange={setTab}>
+        <select
+          aria-label="Dashboard section"
+          className="mb-4 h-12 w-full rounded-lg border border-input bg-card px-3 font-semibold md:hidden"
+          value={tab}
+          onChange={(e) => setTab(e.target.value)}
+        >
+          {TABS.map(([id, label]) => (
+            <option key={id} value={id}>
+              {t(label)}
+            </option>
+          ))}
+        </select>
+        <TabsList className="dashboard-tabs mb-5 hidden md:flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl p-1">
           {TABS.map(([id, label]) => (
             <TabsTrigger
               key={id}
@@ -135,15 +161,33 @@ function Admin() {
           <StaffAccess />
         </TabsContent>
         <TabsContent value="overview" className="grid gap-4">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label={t("Pending documents")} value={m.pendingDocs} />
-            <Stat label={t("Overdue documents")} value={m.overdueDocs} alert={m.overdueDocs > 0} />
-            <Stat label={t("Visitors today")} value={m.visitorsToday} />
-            <Stat label={t("Appointments today")} value={m.appointmentsToday} />
-            <Stat label={t("Upcoming appointments")} value={m.upcoming} />
-            <Stat label={t("Average wait (minutes)")} value={m.avgWait} />
-            <Stat label={t("Satisfaction (out of 5)")} value={m.overall.toFixed(1)} />
-            <Stat label={t("Open follow-up tasks")} value={m.openTasks} alert={m.openTasks > 0} />
+          <div className="metrics grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Stat icon={FileText} label={t("Pending documents")} value={m.pendingDocs} />
+            <Stat
+              icon={FileClock}
+              label={t("Overdue documents")}
+              value={m.overdueDocs}
+              alert={m.overdueDocs > 0}
+            />
+            <Stat icon={Users} label={t("Visitors today")} value={m.visitorsToday} />
+            <Stat icon={CalendarDays} label={t("Appointments today")} value={m.appointmentsToday} />
+            <Stat icon={CalendarRange} label={t("Upcoming appointments")} value={m.upcoming} />
+            <Stat
+              icon={Timer}
+              label={t("Average wait (minutes)")}
+              value={s.visits.some((v) => v.servedAt) ? m.avgWait : "—"}
+            />
+            <Stat
+              icon={Star}
+              label={t("Satisfaction (out of 5)")}
+              value={s.surveys.length ? m.overall.toFixed(1) : "—"}
+            />
+            <Stat
+              icon={ClipboardCheck}
+              label={t("Open follow-up tasks")}
+              value={m.openTasks}
+              alert={m.openTasks > 0}
+            />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

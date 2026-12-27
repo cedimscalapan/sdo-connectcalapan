@@ -18,7 +18,7 @@ export function PageHeader({
 }) {
   const { t } = useApp();
   return (
-    <header className="mb-6">
+    <header className="page-heading mb-5">
       {back && (
         <Link
           to="/"
@@ -72,8 +72,8 @@ export type Tone = "info" | "warn" | "ok" | "bad" | "muted";
 const TONES: Record<Tone, string> = {
   info: "bg-secondary text-secondary-foreground",
   warn: "bg-accent text-accent-foreground",
-  ok: "bg-success text-success-foreground",
-  bad: "bg-destructive text-destructive-foreground",
+  ok: "bg-success/10 text-emerald-800",
+  bad: "bg-destructive/10 text-red-800",
   muted: "bg-muted text-muted-foreground",
 };
 
@@ -89,7 +89,7 @@ export function Pill({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-bold whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
         TONES[tone],
         className,
       )}
@@ -165,7 +165,7 @@ export function Field({
 }) {
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={htmlFor} className="text-base font-bold">
+      <label htmlFor={htmlFor} className="text-sm font-semibold">
         {label}
       </label>
       {children}

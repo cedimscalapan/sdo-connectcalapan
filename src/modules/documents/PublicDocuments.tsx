@@ -47,7 +47,14 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
         title={t("Documents")}
         subtitle={t("Track a document or submit a new one. Files are private.")}
       />
-      <Tabs value={tab} onValueChange={setTab}>
+      <Tabs
+        value={tab}
+        onValueChange={(value) => {
+          setTab(value);
+          setFile(undefined);
+          setError("");
+        }}
+      >
         <TabsList className="mb-4 grid h-auto w-full grid-cols-2 rounded-xl p-1">
           <TabsTrigger value="track" className="min-h-11 rounded-lg text-base font-bold">
             {t("Track")}
@@ -255,8 +262,23 @@ export function PublicDocuments({ presetTrack }: { presetTrack: string | undefin
                     id="d-file"
                     type="file"
                     accept="application/pdf,image/jpeg,image/png"
-                    className="block w-full rounded-xl border-2 border-input bg-card p-2 text-base file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-2 file:font-bold file:text-secondary-foreground"
-                    onChange={(e) => setFile(e.target.files?.[0])}
+                    className="block w-full rounded-xl border border-dashed border-input bg-muted p-2 text-sm file:mr-3 file:rounded-lg file:border file:border-border file:bg-card file:px-3 file:py-2 file:font-semibold file:text-primary"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (
+                        f &&
+                        (f.size > 5242880 ||
+                          !f.size ||
+                          !["application/pdf", "image/jpeg", "image/png"].includes(f.type))
+                      ) {
+                        e.target.value = "";
+                        setFile(undefined);
+                        setError("Choose a PDF, PNG or JPEG up to 5 MB.");
+                        return;
+                      }
+                      setError("");
+                      setFile(f);
+                    }}
                   />
                 </Field>
               </Panel>

@@ -1,5 +1,7 @@
+import { AccountControls } from "@/lib/records";
 import { Link, useRouterState, useSearch, type LinkProps } from "@tanstack/react-router";
 import {
+  Layers,
   Building2,
   RefreshCw,
   Wifi,
@@ -30,24 +32,8 @@ import { ROLE_LABEL, useApp } from "@/lib/store";
 import type { Role } from "@/lib/types";
 
 export function Logo() {
-  return (
-    <svg viewBox="0 0 64 64" className="size-10 shrink-0" aria-hidden>
-      <rect width="64" height="64" rx="16" className="fill-primary" />
-      <path
-        d="M20 44 32 20l12 24"
-        fill="none"
-        className="stroke-primary-foreground"
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="32" cy="20" r="8" className="fill-accent" />
-      <circle cx="20" cy="44" r="6" className="fill-primary-foreground" />
-      <circle cx="44" cy="44" r="6" className="fill-primary-foreground" />
-    </svg>
-  );
+  return <img alt="" className="size-10 shrink-0" src="/portal-mark.svg" />;
 }
-
 interface MenuItem {
   to: NonNullable<LinkProps["to"]>;
   label: string;
@@ -62,7 +48,7 @@ export const MENUS: Record<Role, MenuItem[]> = {
     { to: "/", label: "Home", icon: Home },
     { to: "/book", label: "Book", icon: CalendarPlus },
     { to: "/check-in", label: "Check in", icon: QrCode },
-    { to: "/documents", label: "Track document", icon: FileSearch },
+    { to: "/documents", label: "Documents", icon: FileSearch },
     DIRECTORY,
   ],
   frontdesk: [{ to: "/front-desk", label: "Front Desk", icon: Building2 }, DIRECTORY],
@@ -75,7 +61,7 @@ export function LoadingShell() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background px-4 text-center">
       <Logo />
-      <p className="text-xl font-bold text-foreground">SDO-ConnectCalapan</p>
+      <p className="text-xl font-bold text-foreground">SDO ConnectCalapan</p>
       <p className="text-base text-muted-foreground">Loading…</p>
     </div>
   );
@@ -88,6 +74,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const kiosk = pathname === "/survey" && search.kiosk === true;
   const menu = [
     ...MENUS[session.role],
+    ...(sync.snapshot?.role === "admin"
+      ? [{ to: "/login", label: "Workspaces", icon: Layers } satisfies MenuItem]
+      : []),
     ...(session.role === "public" && sync.snapshot?.email
       ? [{ to: "/account", label: "My account", icon: UserRound } satisfies MenuItem]
       : []),
@@ -98,7 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     : 0;
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="portal flex min-h-screen flex-col bg-background text-foreground">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:font-bold focus:text-accent-foreground"
@@ -114,10 +103,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Logo />
             <span className="min-w-0">
               <span className="block truncate text-base font-bold leading-tight tracking-tight text-primary sm:text-lg">
-                SDO-ConnectCalapan
+                SDO ConnectCalapan
               </span>
-              <span className="mt-1 block truncate text-xs text-muted-foreground sm:text-sm">
-                {t("DepEd Schools Division Office · Calapan City")}
+              <span className="mt-1 hidden sm:block truncate text-xs text-muted-foreground sm:text-sm">
+                {t("Schools Division Office · Calapan City")}
               </span>
             </span>
           </Link>
@@ -147,30 +136,24 @@ export function AppShell({ children }: { children: ReactNode }) {
                 FIL
               </span>
             </button>
+            {sync.snapshot?.email ? (
+              <AccountControls email={sync.snapshot.email} role={t(ROLE_LABEL[session.role])} />
+            ) : (
+              <Link
+                to="/"
+                className="rounded-lg bg-primary px-3 py-2 font-semibold text-white text-sm"
+              >
+                Sign in
+              </Link>
+            )}
           </div>
         </div>
-        {!kiosk && (
-          <div className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 pb-3 text-xs sm:px-6 sm:text-sm">
-            <span className="min-w-0 truncate rounded-full bg-secondary px-3 py-1 text-secondary-foreground">
-              {t("Role")}: <strong>{t(ROLE_LABEL[session.role])}</strong>
-              {session.role === "public" && (
-                <> · {me?.name ?? sync.snapshot?.email ?? t("Guest")}</>
-              )}
-            </span>
-            <Link
-              to="/login"
-              className="ml-auto shrink-0 rounded-full border border-border px-3 py-1.5 font-semibold text-primary hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent"
-            >
-              {sync.snapshot?.email ? "Workspaces" : "Sign in"}
-            </Link>
-          </div>
-        )}
       </header>
 
-      {!kiosk && (
+      {!kiosk && sync.snapshot?.email && (
         <nav
           aria-label={t("Main menu")}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-card md:static md:border-b md:border-t-0 md:pb-0 md:shadow-none print:hidden"
+          className="portal-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-card md:static md:border-b md:border-t-0 md:pb-0 md:shadow-none print:hidden"
         >
           <ul className="mx-auto flex w-full max-w-5xl gap-0.5 px-1 py-2 md:gap-1 md:px-6">
             {menu.map((item) => (
@@ -181,7 +164,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                   className="relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[0.65rem] font-semibold leading-tight text-muted-foreground hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring data-[status=active]:bg-secondary data-[status=active]:text-primary md:flex-row md:gap-2 md:px-4 md:text-sm"
                 >
                   <item.icon className="size-5" aria-hidden />
-                  <span className="text-center">{t(item.label)}</span>
+                  <span className="text-center md:hidden">
+                    {t(
+                      item.to === "/account"
+                        ? "Account"
+                        : item.to === "/directory"
+                          ? "Offices"
+                          : item.to === "/documents"
+                            ? "Files"
+                            : item.label,
+                    )}
+                  </span>
+                  <span className="hidden md:inline">{t(item.label)}</span>
                   {item.to === "/account" && unread > 0 && (
                     <span className="absolute right-1 top-0 rounded-full bg-accent px-1.5 text-[0.65rem] text-accent-foreground md:static">
                       {unread}
@@ -194,39 +188,43 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       )}
 
-      <section
-        aria-live="polite"
-        className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-4 text-xs text-muted-foreground sm:px-6 print:hidden"
-      >
-        <span className={`flex min-w-0 items-center gap-2 ${sync.error ? "text-destructive" : ""}`}>
-          {sync.online ? (
-            <Wifi className="size-3.5 shrink-0" aria-hidden />
-          ) : (
-            <WifiOff className="size-3.5 shrink-0" aria-hidden />
-          )}
-          {sync.error ||
-            (sync.pending
-              ? t("Saving…")
-              : sync.online
-                ? t("Online")
-                : t("Offline — check your connection"))}
-        </span>
-        <button
-          type="button"
-          className="flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 font-semibold text-primary hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
-          onClick={() => void sync.retry()}
+      {(sync.error || sync.pending > 0 || !sync.online) && (
+        <section
+          aria-live="polite"
+          className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-4 text-xs text-muted-foreground sm:px-6 print:hidden"
         >
-          <RefreshCw
-            className={`size-3.5 ${sync.pending ? "animate-spin motion-reduce:animate-none" : ""}`}
-            aria-hidden
-          />{" "}
-          {t("Refresh")}
-        </button>
-      </section>
+          <span
+            className={`flex min-w-0 items-center gap-2 ${sync.error ? "text-destructive" : ""}`}
+          >
+            {sync.online ? (
+              <Wifi className="size-3.5 shrink-0" aria-hidden />
+            ) : (
+              <WifiOff className="size-3.5 shrink-0" aria-hidden />
+            )}
+            {sync.error ||
+              (sync.pending
+                ? t("Saving…")
+                : sync.online
+                  ? t("Online")
+                  : t("Offline — check your connection"))}
+          </span>
+          <button
+            type="button"
+            className="flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 font-semibold text-primary hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+            onClick={() => void sync.retry()}
+          >
+            <RefreshCw
+              className={`size-3.5 ${sync.pending ? "animate-spin motion-reduce:animate-none" : ""}`}
+              aria-hidden
+            />{" "}
+            {t("Refresh")}
+          </button>
+        </section>
+      )}
 
       <main
         id="main"
-        className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 pb-12 pt-5 sm:px-6 sm:pt-7 print:p-0"
+        className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 pb-12 pt-6 sm:px-6 sm:pt-7 print:p-0"
       >
         {children}
       </main>
@@ -239,7 +237,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             {t("Paper fallback form")}
           </Link>
-          {!kiosk && (
+          {!kiosk && sync.snapshot?.role === "public" && sync.snapshot.email && (
             <>
               <Link
                 to="/survey"
@@ -255,6 +253,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             </>
           )}
+          <button
+            className="inline-flex items-center gap-2 py-2 text-primary"
+            onClick={() => void sync.retry()}
+          >
+            <RefreshCw size={16} />
+            {t("Refresh")}
+          </button>
           <HelpButton />
           <p className="w-full border-t border-border pt-3 text-xs text-muted-foreground">
             {t("SDO ConnectCalapan")}
@@ -290,11 +295,7 @@ function HelpButton() {
             <br />
             {t("Ground floor, main entrance. Monday to Friday, 8:00 AM to 5:00 PM.")}
           </li>
-          <li className="rounded-xl bg-secondary p-3">
-            <strong>{t("Call or text")}</strong>
-            <br />
-            (043) 555-0100 · 0917 555 0100
-          </li>
+
           <li className="rounded-xl bg-secondary p-3">
             <strong>{t("No phone or internet?")}</strong>
             <br />

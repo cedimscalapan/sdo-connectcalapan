@@ -61,25 +61,27 @@ function InboxBody() {
     <div>
       <PageHeader
         title={t("My Inbox")}
-        subtitle={t("One tap to receive, forward or complete.")}
+        subtitle={s.offices.find((o) => o.id === session.officeId)?.name ?? ""}
         back={false}
       />
-      <div className="mb-4 max-w-sm">
-        <Field label={t("My office")} htmlFor="my-office">
-          <SelectInput
-            id="my-office"
-            disabled={sync.snapshot?.role !== "admin"}
-            value={session.officeId}
-            onChange={(e) => setSession({ officeId: e.target.value })}
-          >
-            {s.offices.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name}
-              </option>
-            ))}
-          </SelectInput>
-        </Field>
-      </div>
+      {sync.snapshot?.role === "admin" && (
+        <div className="mb-4 max-w-sm">
+          <Field label={t("My office")} htmlFor="my-office">
+            <SelectInput
+              id="my-office"
+              disabled={sync.snapshot?.role !== "admin"}
+              value={session.officeId}
+              onChange={(e) => setSession({ officeId: e.target.value })}
+            >
+              {s.offices.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </SelectInput>
+          </Field>
+        </div>
+      )}
       <Tabs defaultValue="docs">
         <TabsList className="mb-4 grid h-auto w-full grid-cols-2 rounded-xl p-1">
           <TabsTrigger value="docs" className="min-h-11 rounded-lg text-base font-bold">

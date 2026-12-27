@@ -165,7 +165,7 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
           <li
             key={label}
             aria-current={step === i + 1 ? "step" : undefined}
-            className={`flex min-w-0 flex-col gap-2 rounded-xl border p-3 text-xs font-semibold sm:flex-row sm:items-center sm:text-sm ${i + 1 <= step ? "border-primary/20 bg-secondary text-primary" : "border-border bg-card text-muted-foreground"}`}
+            className={`flex min-w-0 flex-col gap-2 rounded-xl border p-2 sm:p-3 text-xs font-semibold sm:flex-row sm:items-center sm:text-sm ${i + 1 === step ? "border-primary bg-secondary text-primary" : "border-border bg-card text-muted-foreground"}`}
           >
             <span
               className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs ${i + 1 <= step ? "bg-primary text-primary-foreground" : "bg-muted"}`}
@@ -231,8 +231,13 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
                   <span className="min-w-0">
                     <span className="block text-base font-bold">{x.name}</span>
                     <span className="block text-sm text-muted-foreground">
-                      {t("About {n} minutes", { n: x.minutes })} · {t("Bring")}:{" "}
-                      {x.requirements.join(", ")}
+                      {t("About {n} minutes", { n: x.minutes })}
+                      {x.requirements.length > 0 && (
+                        <>
+                          {" "}
+                          · {t("Bring")}: {x.requirements.join(", ")}
+                        </>
+                      )}
                     </span>
                   </span>
                 </label>

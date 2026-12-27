@@ -236,7 +236,7 @@ export function VisitorList({
         <Field
           label={t("Search by name or phone, or scan a QR")}
           htmlFor="visitor-search"
-          hint={t("A handheld scanner types the code here. Press Enter to record the scan.")}
+          hint={t("Press Enter to record a scan.")}
         >
           <div className="relative">
             <ScanLine
@@ -255,7 +255,7 @@ export function VisitorList({
         {canWalkIn && (
           <BigButton
             type="button"
-            variant="secondary"
+            variant="default"
             onClick={() => {
               setPriority("none");
               setDlg({ kind: "walkin" });

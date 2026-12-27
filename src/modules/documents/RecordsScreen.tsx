@@ -99,7 +99,7 @@ function Records() {
     <div className="grid gap-4">
       <PageHeader
         title={t("Records")}
-        subtitle={t("A scan only records movement. Routing and release need your tap.")}
+        subtitle={t("Register, route and release documents.")}
         back={false}
       />
       <form
@@ -116,7 +116,7 @@ function Records() {
         <Field
           label={t("Scan or search a document")}
           htmlFor="doc-search"
-          hint={t("A handheld scanner types the code here. Press Enter to record the scan.")}
+          hint={t("Press Enter to record a scan.")}
         >
           <div className="relative">
             <ScanLine
@@ -132,14 +132,14 @@ function Records() {
             />
           </div>
         </Field>
-        <BigButton type="button" variant="secondary" onClick={() => setAdding(true)}>
+        <BigButton type="button" variant="default" onClick={() => setAdding(true)}>
           <FilePlus2 aria-hidden /> {t("Receive at counter")}
         </BigButton>
       </form>
 
       {!q && (
         <div
-          className="flex gap-2 overflow-x-auto pb-1"
+          className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
           role="group"
           aria-label={t("Filter documents")}
         >
@@ -149,7 +149,7 @@ function Records() {
               type="button"
               aria-pressed={filter === f.id}
               onClick={() => setFilter(f.id)}
-              className="min-h-11 shrink-0 rounded-full border-2 border-border bg-card px-4 text-base font-bold focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              className="min-h-11 rounded-lg border border-border bg-card px-3 text-sm font-semibold focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
             >
               {t(f.label)} ({s.documents.filter((d) => f.statuses.includes(d.status)).length})
             </button>

@@ -1,14 +1,23 @@
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { UserRound, LogOut } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { State, Role, Doc } from "./types";
 import type * as Actions from "./actions";
 import {
-  Building2,
-  CalendarPlus,
+  LockKeyhole,
+  Mail,
   Eye,
   EyeOff,
-  FileSearch,
+  LoaderCircle,
+  ChevronRight,
   ArrowRight,
   MapPinned,
 } from "lucide-react";
@@ -60,43 +69,154 @@ export function Attachment({ doc }: { doc: Doc }) {
   );
 }
 export function OperatorGate({ children }: { children: ReactNode }) {
-  const [changing, setChanging] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [user, setUser] = useState("");
   const [message, setMessage] = useState("");
   useEffect(() => {
+    setReady(true);
     const { data } = db.auth.onAuthStateChange((_, session) => setUser(session?.user.id ?? ""));
     return () => data.subscription.unsubscribe();
   }, []);
   const path = useRouterState({ select: (s) => s.location.pathname });
   if (!user && path === "/directory") return <div key="directory">{children}</div>;
-  if (user)
-    return (
-      <div key={user}>
-        <div className="border-b border-border bg-secondary px-4 py-1.5 text-center text-xs text-secondary-foreground print:hidden">
-          <button
-            className="underline"
-            onClick={() => {
-              setChanging(!changing);
+  if (user) return <div key={user}>{children}</div>;
+  return (
+    <main className="entry">
+      <div className="entry-frame">
+        <section className="coast">
+          <div className="wordmark">
+            <img src="/portal-mark.svg" width="44" height="44" alt="" />
+            SDO ConnectCalapan
+          </div>
+          <div className="entry-title">
+            <p>Schools Division Office</p>
+            <h1>Calapan City</h1>
+          </div>
+        </section>
+        <section className="signin" aria-labelledby="signin-heading">
+          <h2 id="signin-heading">Sign in</h2>
+          <p>Use the account issued by your administrator.</p>
+          <form
+            method="post"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (busy) return;
+              const fields = new FormData(e.currentTarget);
+              setBusy(true);
               setMessage("");
+              try {
+                const { error } = await db.auth.signInWithPassword({
+                  email: String(fields.get("email")).trim(),
+                  password: String(fields.get("password")),
+                });
+                if (error)
+                  setMessage(
+                    error.status === 429
+                      ? "Too many attempts. Wait a few minutes and try again."
+                      : "Unable to sign in. Check your email and password.",
+                  );
+              } catch {
+                setMessage("Check your internet connection and try again.");
+              } finally {
+                setBusy(false);
+              }
             }}
           >
-            Change password
-          </button>{" "}
-          ·{" "}
-          <button
-            className="underline"
-            onClick={() => {
-              if (confirm("Sign out of this account?"))
-                void db.auth.signOut({ scope: "local" }).then(() => window.location.replace("/"));
-            }}
-          >
-            Sign out
-          </button>
-        </div>
+            <label htmlFor="signin-email">Email address</label>
+            <div className="entry-field">
+              <Mail aria-hidden />
+              <input
+                id="signin-email"
+                name="email"
+                type="email"
+                autoComplete="username"
+                placeholder="name@example.com"
+                required
+              />
+            </div>
+            <label htmlFor="signin-password">Password</label>
+            <div className="entry-field">
+              <LockKeyhole aria-hidden />
+              <input
+                id="signin-password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                required
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff /> : <Eye />}
+              </button>
+            </div>
+            {message && <p role="alert">{message}</p>}
+            <button className="entry-submit" disabled={busy || !ready}>
+              {busy ? "Signing in…" : "Sign in"}
+              {busy ? <LoaderCircle className="animate-spin" /> : <ArrowRight />}
+            </button>
+          </form>
+          <details className="account-help">
+            <summary>Need help signing in?</summary>
+            <p>
+              For a new account or a password reset, contact your SDO administrator. You can also
+              ask at the front desk.
+            </p>
+          </details>
+          <Link className="directory-link" to="/directory">
+            <MapPinned />
+            <span>
+              Office directory<small>Browse without signing in</small>
+            </span>
+            <ChevronRight />
+          </Link>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+export function AccountControls({ email, role }: { email: string; role: string }) {
+  const [message, setMessage] = useState("");
+  const [changing, setChanging] = useState(false);
+  return (
+    <Dialog
+      onOpenChange={() => {
+        setChanging(false);
+        setMessage("");
+      }}
+    >
+      <DialogTrigger asChild>
+        <button
+          aria-label="Account settings"
+          className="flex min-h-11 items-center gap-2 rounded-lg bg-secondary px-3 font-semibold text-sm text-primary hover:bg-muted"
+        >
+          <UserRound size={18} />
+          <span className="hidden sm:inline">{role}</span>
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[90svh] overflow-auto">
+        <DialogTitle>Account settings</DialogTitle>
+        <DialogDescription>
+          {email} · {role}
+        </DialogDescription>
+        <button
+          aria-expanded={changing}
+          className="flex items-center gap-2 py-2 font-semibold text-primary"
+          onClick={() => setChanging(!changing)}
+        >
+          <LockKeyhole size={18} />
+          Change password
+        </button>
         {changing && (
           <form
-            className="mx-auto grid max-w-md gap-3 p-5"
+            className="grid gap-3 rounded-xl bg-muted p-4"
             onSubmit={async (e) => {
               e.preventDefault();
               const form = e.currentTarget;
@@ -139,141 +259,17 @@ export function OperatorGate({ children }: { children: ReactNode }) {
             <p role="status">{message}</p>
           </form>
         )}
-        {children}
-      </div>
-    );
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4 sm:p-8">
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-border bg-card shadow-card lg:grid-cols-2">
-        <section className="relative flex flex-col justify-between overflow-hidden bg-primary px-6 py-7 text-primary-foreground sm:p-10">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-28 -top-28 size-80 rounded-full border-[40px] border-primary-foreground/5"
-          />
-          <div className="relative">
-            <p className="mb-7 flex items-center gap-3 text-sm font-bold">
-              <Building2 className="size-7" aria-hidden /> SDO-ConnectCalapan
-            </p>
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary-foreground/70">
-              Schools Division Office · Calapan City
-            </p>
-            <h1 className="mt-3 max-w-sm text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-              Your next visit,
-              <br />
-              made simpler.
-            </h1>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-primary-foreground/80">
-              Plan your visit, follow your documents, and find the right office — all in one place.
-            </p>
-          </div>
-          <ul className="relative mt-9 hidden gap-5 lg:grid">
-            {[
-              {
-                icon: CalendarPlus,
-                title: "Plan ahead",
-                text: "Choose an office and a convenient time.",
-              },
-              {
-                icon: FileSearch,
-                title: "Stay informed",
-                text: "Follow your document with its tracking number.",
-              },
-              {
-                icon: MapPinned,
-                title: "Find your way",
-                text: "See office locations and directions.",
-              },
-            ].map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/10">
-                  <Icon className="size-5" aria-hidden />
-                </span>
-                <span>
-                  <span className="block text-sm font-semibold">{title}</span>
-                  <span className="block text-xs text-primary-foreground/75">{text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section className="px-6 py-8 sm:p-10 lg:py-12">
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            Welcome to SDO ConnectCalapan
-          </p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight">Welcome back</h2>
-          <p className="mb-7 mt-2 text-sm text-muted-foreground">
-            Sign in to book a visit, track documents or manage office work.
-          </p>
-          <form
-            className="grid gap-4"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const fields = new FormData(e.currentTarget);
-              setMessage("Signing in…");
-              const { error } = await db.auth.signInWithPassword({
-                email: String(fields.get("email")),
-                password: String(fields.get("password")),
-              });
-              setMessage(error ? "Sign-in failed. Check your credentials and connection." : "");
-            }}
-          >
-            <label className="grid gap-2 text-sm font-semibold">
-              Email
-              <input
-                className="h-12 w-full rounded-xl border border-input bg-card px-3 text-base font-normal text-foreground focus-visible:outline-hidden focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/20"
-                type="email"
-                name="email"
-                required
-                autoComplete="username"
-              />
-            </label>
-            <label className="grid gap-2 text-sm font-semibold">
-              Password
-              <span className="relative">
-                <input
-                  className="h-12 w-full rounded-xl border border-input bg-card pl-3 pr-12 text-base font-normal text-foreground focus-visible:outline-hidden focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/20"
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  required
-                  autoComplete="current-password"
-                />
-                <button
-                  type="button"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-1 top-1 flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
-                >
-                  {showPassword ? (
-                    <EyeOff className="size-5" aria-hidden />
-                  ) : (
-                    <Eye className="size-5" aria-hidden />
-                  )}
-                </button>
-              </span>
-            </label>
-            <button className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary p-3 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring">
-              Sign in <ArrowRight className="size-4" aria-hidden />
-            </button>
-            <p className="text-sm text-muted-foreground">
-              Contact your administrator to get an account.
-            </p>
-            <p role="status" className="text-sm text-muted-foreground">
-              {message}
-            </p>
-          </form>
-          <div className="mt-5 border-t border-border pt-5">
-            <Link
-              className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-3 text-center text-sm font-semibold text-primary hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
-              to="/directory"
-            >
-              <MapPinned className="size-4 shrink-0" aria-hidden /> Browse offices without signing
-              in
-            </Link>
-          </div>
-        </section>
-      </div>
-    </main>
+        <button
+          className="flex gap-2 items-center py-2 text-destructive font-semibold"
+          onClick={() =>
+            void db.auth.signOut({ scope: "local" }).then(() => window.location.replace("/"))
+          }
+        >
+          <LogOut size={18} />
+          Sign out
+        </button>
+      </DialogContent>
+    </Dialog>
   );
 }
 type Snapshot = {
