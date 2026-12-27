@@ -3,7 +3,16 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner";
 import type { State, Role, Doc } from "./types";
 import type * as Actions from "./actions";
-import { useRouterState } from "@tanstack/react-router";
+import {
+  Building2,
+  CalendarPlus,
+  Eye,
+  EyeOff,
+  FileSearch,
+  ArrowRight,
+  MapPinned,
+} from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
 const url = import.meta.env["VITE_SDO_URL"],
   key = import.meta.env["VITE_SDO_PUBLISHABLE_KEY"];
 const db = createClient(url, key, { auth: { persistSession: false, detectSessionInUrl: false } });
@@ -52,6 +61,7 @@ export function Attachment({ doc }: { doc: Doc }) {
 }
 export function OperatorGate({ children }: { children: ReactNode }) {
   const [creating, setCreating] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [user, setUser] = useState("");
   const [message, setMessage] = useState("");
   useEffect(() => {
@@ -63,7 +73,7 @@ export function OperatorGate({ children }: { children: ReactNode }) {
   if (user)
     return (
       <div key={user}>
-        <div className="bg-primary p-2 text-center text-primary-foreground print:hidden">
+        <div className="border-b border-border bg-secondary px-4 py-1.5 text-center text-xs text-secondary-foreground print:hidden">
           Signed in ·{" "}
           <button
             className="underline"
@@ -79,74 +89,162 @@ export function OperatorGate({ children }: { children: ReactNode }) {
       </div>
     );
   return (
-    <main className="mx-auto max-w-md px-5 pt-24">
-      <h1 className="text-2xl font-bold">SDO ConnectCalapan</h1>
-      <a className="text-primary underline" href="/directory">
-        Browse offices without signing in
-      </a>
-      <p className="my-4">Sign in to book a visit, track documents or manage office work.</p>
-      <form
-        className="grid gap-4"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const fields = new FormData(e.currentTarget);
-          if (creating) {
-            setMessage("Creating account…");
-            const { error } = await db.auth.signUp({
-              email: String(fields.get("email")),
-              password: String(fields.get("password")),
-            });
-            setMessage(
-              error
-                ? error.message
-                : "Check your email to confirm the account, then return here to sign in.",
-            );
-            if (!error) setCreating(false);
-            return;
-          }
-          setMessage("Signing in…");
-          const { error } = await db.auth.signInWithPassword({
-            email: String(fields.get("email")),
-            password: String(fields.get("password")),
-          });
-          setMessage(error ? "Sign-in failed. Check your credentials and connection." : "");
-        }}
-      >
-        <label>
-          Email
-          <input
-            className="block w-full border rounded p-3"
-            type="email"
-            name="email"
-            required
-            autoComplete="username"
+    <main className="flex min-h-screen items-center justify-center bg-background p-4 sm:p-8">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-border bg-card shadow-card lg:grid-cols-2">
+        <section className="relative flex flex-col justify-between overflow-hidden bg-primary px-6 py-7 text-primary-foreground sm:p-10">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-28 -top-28 size-80 rounded-full border-[40px] border-primary-foreground/5"
           />
-        </label>
-        <label>
-          Password
-          <input
-            className="block w-full border rounded p-3"
-            type="password"
-            name="password"
-            required
-            autoComplete={creating ? "new-password" : "current-password"}
-          />
-        </label>
-        <button className="rounded bg-primary text-primary-foreground p-3">
-          {creating ? "Create account" : "Sign in"}
-        </button>
-        <button
-          type="button"
-          className="underline"
-          onClick={() => {
-            setCreating(!creating);
-            setMessage("");
-          }}
-        >
-          {creating ? "Back to sign in" : "First time? Create an account"}
-        </button>
-        <p role="status">{message}</p>
-      </form>
+          <div className="relative">
+            <p className="mb-7 flex items-center gap-3 text-sm font-bold">
+              <Building2 className="size-7" aria-hidden /> SDO-ConnectCalapan
+            </p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary-foreground/70">
+              Schools Division Office · Calapan City
+            </p>
+            <h1 className="mt-3 max-w-sm text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+              Your next visit,
+              <br />
+              made simpler.
+            </h1>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-primary-foreground/80">
+              Plan your visit, follow your documents, and find the right office — all in one place.
+            </p>
+          </div>
+          <ul className="relative mt-9 hidden gap-5 lg:grid">
+            {[
+              {
+                icon: CalendarPlus,
+                title: "Plan ahead",
+                text: "Choose an office and a convenient time.",
+              },
+              {
+                icon: FileSearch,
+                title: "Stay informed",
+                text: "Follow your document with its tracking number.",
+              },
+              {
+                icon: MapPinned,
+                title: "Find your way",
+                text: "See office locations and directions.",
+              },
+            ].map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/10">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <span>
+                  <span className="block text-sm font-semibold">{title}</span>
+                  <span className="block text-xs text-primary-foreground/75">{text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="px-6 py-8 sm:p-10 lg:py-12">
+          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            Welcome to SDO ConnectCalapan
+          </p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight">
+            {creating ? "Create your account" : "Welcome back"}
+          </h2>
+          <p className="mb-7 mt-2 text-sm text-muted-foreground">
+            {creating
+              ? "Enter your email and choose a password to get started."
+              : "Sign in to book a visit, track documents or manage office work."}
+          </p>
+          <form
+            className="grid gap-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const fields = new FormData(e.currentTarget);
+              if (creating) {
+                setMessage("Creating account…");
+                const { error } = await db.auth.signUp({
+                  email: String(fields.get("email")),
+                  password: String(fields.get("password")),
+                });
+                setMessage(
+                  error
+                    ? error.message
+                    : "Check your email to confirm the account, then return here to sign in.",
+                );
+                if (!error) setCreating(false);
+                return;
+              }
+              setMessage("Signing in…");
+              const { error } = await db.auth.signInWithPassword({
+                email: String(fields.get("email")),
+                password: String(fields.get("password")),
+              });
+              setMessage(error ? "Sign-in failed. Check your credentials and connection." : "");
+            }}
+          >
+            <label className="grid gap-2 text-sm font-semibold">
+              Email
+              <input
+                className="h-12 w-full rounded-xl border border-input bg-card px-3 text-base font-normal text-foreground focus-visible:outline-hidden focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/20"
+                type="email"
+                name="email"
+                required
+                autoComplete="username"
+              />
+            </label>
+            <label className="grid gap-2 text-sm font-semibold">
+              Password
+              <span className="relative">
+                <input
+                  className="h-12 w-full rounded-xl border border-input bg-card pl-3 pr-12 text-base font-normal text-foreground focus-visible:outline-hidden focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/20"
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  required
+                  autoComplete={creating ? "new-password" : "current-password"}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-1 top-1 flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+                >
+                  {showPassword ? (
+                    <EyeOff className="size-5" aria-hidden />
+                  ) : (
+                    <Eye className="size-5" aria-hidden />
+                  )}
+                </button>
+              </span>
+            </label>
+            <button className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary p-3 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring">
+              {creating ? "Create account" : "Sign in"}{" "}
+              <ArrowRight className="size-4" aria-hidden />
+            </button>
+            <button
+              type="button"
+              className="min-h-11 rounded-lg text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+              onClick={() => {
+                setCreating(!creating);
+                setMessage("");
+              }}
+            >
+              {creating ? "Back to sign in" : "First time? Create an account"}
+            </button>
+            <p role="status" className="text-sm text-muted-foreground">
+              {message}
+            </p>
+          </form>
+          <div className="mt-5 border-t border-border pt-5">
+            <Link
+              className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-3 text-center text-sm font-semibold text-primary hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+              to="/directory"
+            >
+              <MapPinned className="size-4 shrink-0" aria-hidden /> Browse offices without signing
+              in
+            </Link>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

@@ -1,6 +1,9 @@
 import { Link, useRouterState, useSearch, type LinkProps } from "@tanstack/react-router";
 import {
   Building2,
+  RefreshCw,
+  Wifi,
+  WifiOff,
   CalendarPlus,
   FileSearch,
   FileText,
@@ -102,18 +105,18 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {t("Skip to content")}
       </a>
-      <header className="border-b-4 border-accent bg-primary text-primary-foreground print:hidden">
-        <div className="mx-auto grid w-full max-w-4xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-3">
+      <header className="sticky top-0 z-30 border-b border-border bg-card text-foreground print:hidden">
+        <div className="mx-auto grid w-full max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:px-6">
           <Link
             to="/"
             className="flex min-w-0 items-center gap-2 rounded-lg focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent"
           >
             <Logo />
             <span className="min-w-0">
-              <span className="block truncate text-lg font-bold leading-tight">
+              <span className="block truncate text-base font-bold leading-tight tracking-tight text-primary sm:text-lg">
                 SDO-ConnectCalapan
               </span>
-              <span className="block truncate text-sm opacity-90">
+              <span className="mt-1 block truncate text-xs text-muted-foreground sm:text-sm">
                 {t("DepEd Schools Division Office · Calapan City")}
               </span>
             </span>
@@ -123,12 +126,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setSession({ lang: lang === "en" ? "fil" : "en" })}
               aria-label={t("Switch language")}
-              className="flex h-10 items-center rounded-full border-2 border-primary-foreground/60 text-sm font-bold focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent"
+              className="flex h-10 items-center rounded-full border border-border bg-muted text-sm font-bold focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent"
             >
               <span
                 className={
                   lang === "en"
-                    ? "rounded-full bg-accent px-2.5 py-1.5 text-accent-foreground"
+                    ? "rounded-full bg-primary px-2.5 py-1.5 text-primary-foreground"
                     : "px-2.5 py-1.5"
                 }
               >
@@ -137,7 +140,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span
                 className={
                   lang === "fil"
-                    ? "rounded-full bg-accent px-2.5 py-1.5 text-accent-foreground"
+                    ? "rounded-full bg-primary px-2.5 py-1.5 text-primary-foreground"
                     : "px-2.5 py-1.5"
                 }
               >
@@ -147,8 +150,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {!kiosk && (
-          <div className="mx-auto flex w-full max-w-4xl items-center gap-2 px-4 pb-2 text-sm">
-            <span className="truncate">
+          <div className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 pb-3 text-xs sm:px-6 sm:text-sm">
+            <span className="min-w-0 truncate rounded-full bg-secondary px-3 py-1 text-secondary-foreground">
               {t("Role")}: <strong>{t(ROLE_LABEL[session.role])}</strong>
               {session.role === "public" && (
                 <> · {me?.name ?? sync.snapshot?.email ?? t("Guest")}</>
@@ -156,7 +159,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
             <Link
               to="/login"
-              className="ml-auto shrink-0 rounded-full bg-primary-foreground px-3 py-1 font-bold text-primary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent"
+              className="ml-auto shrink-0 rounded-full border border-border px-3 py-1.5 font-semibold text-primary hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent"
             >
               {sync.snapshot?.email ? "Workspaces" : "Sign in"}
             </Link>
@@ -165,19 +168,22 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       {!kiosk && (
-        <nav aria-label={t("Main menu")} className="border-b-2 border-border bg-card print:hidden">
-          <ul className="mx-auto flex w-full max-w-4xl gap-1 overflow-x-auto px-2 py-1.5">
+        <nav
+          aria-label={t("Main menu")}
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-card md:static md:border-b md:border-t-0 md:pb-0 md:shadow-none print:hidden"
+        >
+          <ul className="mx-auto flex w-full max-w-5xl gap-0.5 px-1 py-2 md:gap-1 md:px-6">
             {menu.map((item) => (
-              <li key={item.label} className="shrink-0">
+              <li key={item.label} className="min-w-0 flex-1 md:flex-none">
                 <Link
                   to={item.to}
                   activeOptions={{ exact: true }}
-                  className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-base font-bold text-foreground hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring data-[status=active]:bg-primary data-[status=active]:text-primary-foreground"
+                  className="relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[0.65rem] font-semibold leading-tight text-muted-foreground hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring data-[status=active]:bg-secondary data-[status=active]:text-primary md:flex-row md:gap-2 md:px-4 md:text-sm"
                 >
                   <item.icon className="size-5" aria-hidden />
-                  {t(item.label)}
+                  <span className="text-center">{t(item.label)}</span>
                   {item.to === "/account" && unread > 0 && (
-                    <span className="rounded-full bg-accent px-1.5 text-sm text-accent-foreground">
+                    <span className="absolute right-1 top-0 rounded-full bg-accent px-1.5 text-[0.65rem] text-accent-foreground md:static">
                       {unread}
                     </span>
                   )}
@@ -190,38 +196,71 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <section
         aria-live="polite"
-        className="mx-auto w-full max-w-4xl px-4 pt-2 text-sm print:hidden"
+        className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-4 text-xs text-muted-foreground sm:px-6 print:hidden"
       >
-        {sync.error || (sync.pending ? "Saving…" : "")}{" "}
-        <button className="underline" onClick={() => void sync.retry()}>
-          Refresh
+        <span className={`flex min-w-0 items-center gap-2 ${sync.error ? "text-destructive" : ""}`}>
+          {sync.online ? (
+            <Wifi className="size-3.5 shrink-0" aria-hidden />
+          ) : (
+            <WifiOff className="size-3.5 shrink-0" aria-hidden />
+          )}
+          {sync.error ||
+            (sync.pending
+              ? t("Saving…")
+              : sync.online
+                ? t("Online")
+                : t("Offline — check your connection"))}
+        </span>
+        <button
+          type="button"
+          className="flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 font-semibold text-primary hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+          onClick={() => void sync.retry()}
+        >
+          <RefreshCw
+            className={`size-3.5 ${sync.pending ? "animate-spin motion-reduce:animate-none" : ""}`}
+            aria-hidden
+          />{" "}
+          {t("Refresh")}
         </button>
       </section>
 
-      <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 pb-28 pt-5 print:p-0">
+      <main
+        id="main"
+        className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 pb-12 pt-5 sm:px-6 sm:pt-7 print:p-0"
+      >
         {children}
       </main>
 
-      <footer className="border-t-2 border-border bg-card print:hidden">
-        <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-4 pr-40 text-base">
-          <Link to="/paper-form" className="font-bold text-primary underline underline-offset-4">
+      <footer className="border-t border-border bg-card pb-24 md:pb-0 print:hidden">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-5 gap-y-3 px-4 py-5 text-sm sm:px-6">
+          <Link
+            to="/paper-form"
+            className="font-semibold text-primary underline-offset-4 hover:underline"
+          >
             {t("Paper fallback form")}
           </Link>
           {!kiosk && (
             <>
-              <Link to="/survey" className="font-bold text-primary underline underline-offset-4">
+              <Link
+                to="/survey"
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
                 {t("Survey")}
               </Link>
-              <Link to="/partners" className="font-bold text-primary underline underline-offset-4">
+              <Link
+                to="/partners"
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
                 {t("Partners")}
               </Link>
             </>
           )}
-          <p className="w-full text-sm text-muted-foreground">{t("SDO ConnectCalapan")}</p>
+          <HelpButton />
+          <p className="w-full border-t border-border pt-3 text-xs text-muted-foreground">
+            {t("SDO ConnectCalapan")}
+          </p>
         </div>
       </footer>
-
-      <HelpButton />
     </div>
   );
 }
@@ -233,7 +272,7 @@ function HelpButton() {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="fixed bottom-4 right-4 z-40 flex h-12 items-center gap-2 rounded-full border-2 border-accent-foreground bg-accent px-4 text-base font-bold text-accent-foreground shadow-card focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring print:hidden"
+          className="ml-auto flex min-h-11 items-center gap-2 rounded-xl bg-secondary px-3 text-sm font-semibold text-secondary-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring print:hidden"
         >
           <LifeBuoy className="size-5" aria-hidden /> {t("Need help?")}
         </button>
@@ -260,7 +299,10 @@ function HelpButton() {
             <strong>{t("No phone or internet?")}</strong>
             <br />
             {t("Ask the Front Desk for a paper form, or print one here.")}{" "}
-            <Link to="/paper-form" className="font-bold text-primary underline underline-offset-4">
+            <Link
+              to="/paper-form"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
               {t("Paper fallback form")}
             </Link>
           </li>

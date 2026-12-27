@@ -129,7 +129,7 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
       <div>
         <PageHeader
           title={t("Booking sent")}
-          subtitle={t("Show this code at the entrance. One scan checks you in.")}
+          subtitle={t("Show this code at the entrance. The Front Desk will confirm your check-in.")}
         />
         <Panel>
           <PassCard pass={pass} />
@@ -160,14 +160,25 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
   return (
     <div>
       <PageHeader title={t("Book a visit")} subtitle={t("Step {n} of 3", { n: step })} />
-      <ol className="mb-4 grid grid-cols-3 gap-2" aria-hidden>
-        {[1, 2, 3].map((n) => (
-          <li key={n} className={`h-2 rounded-full ${n <= step ? "bg-primary" : "bg-border"}`} />
+      <ol className="mb-6 grid grid-cols-3 gap-2" aria-label={t("Booking progress")}>
+        {["Office & service", "Date & time", "Your details"].map((label, i) => (
+          <li
+            key={label}
+            aria-current={step === i + 1 ? "step" : undefined}
+            className={`flex min-w-0 flex-col gap-2 rounded-xl border p-3 text-xs font-semibold sm:flex-row sm:items-center sm:text-sm ${i + 1 <= step ? "border-primary/20 bg-secondary text-primary" : "border-border bg-card text-muted-foreground"}`}
+          >
+            <span
+              className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs ${i + 1 <= step ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+            >
+              {i + 1 < step ? <Check className="size-3.5" aria-hidden /> : i + 1}
+            </span>
+            {t(label)}
+          </li>
         ))}
       </ol>
 
       {step === 1 && (
-        <div className="grid gap-4">
+        <div className="grid min-w-0 gap-4">
           {me && time && (
             <Panel className="border-accent-foreground bg-accent text-accent-foreground">
               <p className="flex items-center gap-2 text-lg font-bold">
@@ -184,7 +195,7 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
               </BigButton>
             </Panel>
           )}
-          <Panel className="grid gap-4">
+          <Panel className="grid min-w-0 gap-4">
             <Field label={t("Which office?")} htmlFor="office">
               <SelectInput
                 id="office"
@@ -235,11 +246,11 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
       )}
 
       {step === 2 && (
-        <div className="grid gap-4">
-          <Panel className="grid gap-4">
-            <div>
+        <div className="grid min-w-0 gap-4">
+          <Panel className="grid min-w-0 gap-4">
+            <div className="min-w-0">
               <p className="mb-2 text-base font-bold">{t("Pick a day")}</p>
-              <ul className="flex gap-2 overflow-x-auto pb-1">
+              <ul className="flex max-w-full gap-2 overflow-x-auto pb-2">
                 {days.map((d) => {
                   const reason = closedReason(s, d);
                   return (
@@ -262,7 +273,7 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
                 })}
               </ul>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="mb-2 text-base font-bold">{t("Pick a time")}</p>
               {closed ? (
                 <EmptyState
@@ -326,7 +337,7 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
 
       {step === 3 && (
         <form
-          className="grid gap-4"
+          className="grid min-w-0 gap-4"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
@@ -338,7 +349,7 @@ export function BookScreen({ presetOffice }: { presetOffice: string | undefined 
               {service?.name} · {fmtDate(date, lang)} · {fmtClock(time, lang)}
             </p>
           </Panel>
-          <Panel className="grid gap-4">
+          <Panel className="grid min-w-0 gap-4">
             {me ? (
               <p className="text-base">
                 <strong>{t("Using your saved details")}</strong>

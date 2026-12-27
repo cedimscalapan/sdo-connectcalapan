@@ -1,6 +1,14 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter, rootRouteId } from "@tanstack/react-router";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Route matching imports screens but does not exercise their network clients.
+vi.mock("@/lib/records", () => ({
+  OperatorGate: ({ children }: { children: unknown }) => children,
+  useRecords: vi.fn(),
+  request: vi.fn(),
+  Attachment: vi.fn(),
+}));
 
 import { routeTree } from "@/routeTree.gen";
 
