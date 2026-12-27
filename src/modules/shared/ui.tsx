@@ -18,17 +18,19 @@ export function PageHeader({
 }) {
   const { t } = useApp();
   return (
-    <header className="mb-5">
+    <header className="mb-6">
       {back && (
         <Link
           to="/"
-          className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-primary underline-offset-4 hover:underline"
         >
           <ArrowLeft className="size-4" aria-hidden /> {t("Home")}
         </Link>
       )}
-      <h1 className="text-3xl font-bold leading-tight text-foreground">{title}</h1>
-      {subtitle && <p className="mt-1 text-base text-muted-foreground">{subtitle}</p>}
+      <h1 className="text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
+        {title}
+      </h1>
+      {subtitle && <p className="mt-2 max-w-2xl text-base text-muted-foreground">{subtitle}</p>}
     </header>
   );
 }
@@ -36,7 +38,10 @@ export function PageHeader({
 export function Panel({ className, ...props }: ComponentProps<"section">) {
   return (
     <section
-      className={cn("rounded-2xl border-2 border-border bg-card p-4 shadow-card sm:p-5", className)}
+      className={cn(
+        "min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6",
+        className,
+      )}
       {...props}
     />
   );
@@ -54,8 +59,8 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-border bg-muted/50 px-4 py-8 text-center">
-      <Icon className="size-10 text-primary" aria-hidden />
+    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-card px-5 py-10 text-center">
+      <Icon className="size-10 rounded-xl bg-secondary p-2 text-primary" aria-hidden />
       <p className="text-lg font-bold">{title}</p>
       {text && <p className="max-w-sm text-base text-muted-foreground">{text}</p>}
       {children}
@@ -170,7 +175,7 @@ export function Field({
 }
 
 export const inputClass =
-  "h-12 w-full rounded-xl border-2 border-input bg-card px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/40";
+  "h-12 w-full rounded-xl border border-input bg-card px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/20";
 
 export function TextInput({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(inputClass, className)} {...props} />;
@@ -188,7 +193,10 @@ export function TextArea({ className, ...props }: ComponentProps<"textarea">) {
 export function BigButton({ className, ...props }: ComponentProps<typeof Button>) {
   return (
     <Button
-      className={cn("h-12 rounded-xl px-5 text-base font-bold [&_svg]:size-5", className)}
+      className={cn(
+        "min-h-12 h-auto whitespace-normal rounded-xl px-5 py-3 text-base font-bold [&_svg]:size-5",
+        className,
+      )}
       {...props}
     />
   );

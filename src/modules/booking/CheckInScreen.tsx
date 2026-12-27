@@ -37,7 +37,9 @@ export function CheckInScreen({ presetRef }: { presetRef: string | undefined }) 
     <div>
       <PageHeader
         title={t("Check in")}
-        subtitle={t("Show your code at the entrance. One scan checks you in.")}
+        subtitle={t(
+          "Find your booking and show its code. The Front Desk will confirm your check-in.",
+        )}
       />
       {!me && (
         <form

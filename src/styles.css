@@ -31,8 +31,9 @@
 
 @theme inline {
   --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
-  --shadow-card: 0 1px 0 0 color-mix(in oklab, var(--primary) 14%, transparent),
-    0 10px 24px -18px color-mix(in oklab, var(--primary) 55%, transparent);
+  --shadow-card:
+    0 2px 6px -2px color-mix(in oklab, var(--foreground) 6%, transparent),
+    0 12px 32px -20px color-mix(in oklab, var(--foreground) 16%, transparent);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-qr-light: var(--qr-light);
@@ -81,19 +82,19 @@
 
 :root {
   --radius: 0.875rem;
-  --background: oklch(0.982 0.008 250);
-  --foreground: oklch(0.2 0.055 262);
+  --background: oklch(0.975 0.007 250);
+  --foreground: oklch(0.27 0.04 258);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.055 262);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0.055 262);
-  --primary: oklch(0.4 0.17 262);
+  --primary: oklch(0.43 0.135 258);
   --primary-foreground: oklch(0.99 0.005 250);
-  --secondary: oklch(0.93 0.035 255);
+  --secondary: oklch(0.945 0.022 252);
   --secondary-foreground: oklch(0.28 0.12 262);
   --muted: oklch(0.955 0.014 255);
-  --muted-foreground: oklch(0.4 0.045 260);
-  --accent: oklch(0.88 0.165 92);
+  --muted-foreground: oklch(0.47 0.028 258);
+  --accent: oklch(0.91 0.12 88);
   --accent-foreground: oklch(0.22 0.06 262);
   --destructive: oklch(0.5 0.2 27);
   --destructive-foreground: oklch(0.99 0.005 250);
@@ -101,8 +102,8 @@
   --success-foreground: oklch(0.99 0.005 250);
   --qr-light: oklch(1 0 0);
   --qr-dark: oklch(0.15 0.03 262);
-  --border: oklch(0.86 0.035 258);
-  --input: oklch(0.72 0.06 258);
+  --border: oklch(0.89 0.014 250);
+  --input: oklch(0.77 0.025 250);
   --ring: oklch(0.4 0.17 262);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -164,9 +165,9 @@
     border-color: var(--color-border);
   }
 
-  /* Large text everywhere: every rem-based size scales with this. */
+  /* Readable base size; controls remain at least 44px tall. */
   html {
-    font-size: 112.5%;
+    font-size: 100%;
   }
 
   body {
@@ -188,5 +189,44 @@
   .print-root {
     display: block;
     padding: 1rem;
+  }
+}
+
+/* Calm, consistent interactions across public services and staff screens. */
+@layer base {
+  body {
+    line-height: 1.55;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  input,
+  textarea,
+  select {
+    min-width: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    overflow-wrap: anywhere;
+  }
+  ::selection {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

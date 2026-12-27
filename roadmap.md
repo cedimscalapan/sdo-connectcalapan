@@ -10,3 +10,8 @@
 - [ ] Persistent offline cache/outbox, live updates, visible pending/conflict states.
 - [ ] Published-app offline page caching with preview-safe registration.
 - [ ] Automated sync tests and two-device/offline browser checks.
+
+## UI and UX refresh
+- [ ] Refresh shared layout, phone navigation, and consistent visual controls.
+- [ ] Simplify home, sign-in, and booking presentation without changing actions or permissions.
+- [ ] Check refreshed screens on desktop and phone; run existing tests.

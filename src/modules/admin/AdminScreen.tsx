@@ -70,7 +70,7 @@ function Stat({
 }) {
   return (
     <div
-      className={`rounded-2xl border-2 p-3 shadow-card ${alert ? "border-accent-foreground bg-accent text-accent-foreground" : "border-border bg-card"}`}
+      className={`min-w-0 rounded-2xl border p-4 shadow-card ${alert ? "border-accent-foreground bg-accent text-accent-foreground" : "border-border bg-card"}`}
     >
       <p className="text-3xl font-bold leading-none">{value}</p>
       <p className="mt-1 text-sm font-bold">{label}</p>
@@ -184,7 +184,7 @@ function Admin() {
             </Panel>
             <Panel>
               <h2 className="mb-2 text-xl font-bold">{t("Partner totals")}</h2>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
                 <Stat label={t("Approved")} value={m.partners.approved} />
                 <Stat label={t("Public")} value={m.partners.shown} />
                 <Stat label={t("To review")} value={m.partners.proposed} />
