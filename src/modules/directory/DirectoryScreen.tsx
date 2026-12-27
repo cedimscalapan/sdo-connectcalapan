@@ -33,7 +33,6 @@ export function DirectoryScreen({ presetOffice }: { presetOffice: string | undef
   return (
     <div className="grid gap-4">
       <PageHeader
-        back={Boolean(sync.snapshot?.email)}
         title={t("Find an office")}
         subtitle={t("Search by what you need, or tap an office on the map.")}
       />

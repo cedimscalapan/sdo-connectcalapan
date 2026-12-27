@@ -41,7 +41,6 @@ import {
   BigButton,
   EmptyState,
   Field,
-  PageHeader,
   Panel,
   Pill,
   RoleGate,
@@ -131,31 +130,36 @@ function Admin() {
 
   return (
     <div>
-      <PageHeader title={t("Dashboard")} subtitle={fmtDate(today, lang)} back={false} />
+      <h1 className="sr-only">{t("Dashboard")}</h1>
       <Tabs value={tab} onValueChange={setTab}>
-        <select
-          aria-label="Dashboard section"
-          className="mb-4 h-12 w-full rounded-lg border border-input bg-card px-3 font-semibold md:hidden"
-          value={tab}
-          onChange={(e) => setTab(e.target.value)}
-        >
-          {TABS.map(([id, label]) => (
-            <option key={id} value={id}>
-              {t(label)}
-            </option>
-          ))}
-        </select>
-        <TabsList className="dashboard-tabs mb-5 hidden md:flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl p-1">
-          {TABS.map(([id, label]) => (
-            <TabsTrigger
-              key={id}
-              value={id}
-              className="min-h-11 shrink-0 rounded-lg px-3 text-base font-bold"
-            >
-              {t(label)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <div className="dashboard-tools">
+          <select
+            aria-label="Dashboard section"
+            className="h-11 min-w-0 rounded-lg border border-input bg-card px-3 font-semibold lg:hidden"
+            value={tab}
+            onChange={(e) => setTab(e.target.value)}
+          >
+            {TABS.map(([id, label]) => (
+              <option key={id} value={id}>
+                {t(label)}
+              </option>
+            ))}
+          </select>
+          <TabsList className="dashboard-tabs hidden lg:flex h-auto min-w-0 justify-start gap-1 overflow-x-auto rounded-xl p-1">
+            {TABS.map(([id, label]) => (
+              <TabsTrigger
+                key={id}
+                value={id}
+                className="min-h-11 shrink-0 rounded-lg px-3 text-base font-bold"
+              >
+                {t(label)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <time className="shrink-0 text-sm text-muted-foreground" dateTime={today}>
+            {fmtDate(today, lang)}
+          </time>
+        </div>
 
         <TabsContent value="access">
           <StaffAccess />

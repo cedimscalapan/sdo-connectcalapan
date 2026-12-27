@@ -32,7 +32,7 @@ import { ROLE_LABEL, useApp } from "@/lib/store";
 import type { Role } from "@/lib/types";
 
 export function Logo() {
-  return <img alt="" className="size-10 shrink-0" src="/portal-mark.svg" />;
+  return <img alt="" className="size-12 shrink-0 rounded-full" src="/sdo-calapan.jpg" />;
 }
 interface MenuItem {
   to: NonNullable<LinkProps["to"]>;
@@ -95,21 +95,54 @@ export function AppShell({ children }: { children: ReactNode }) {
         {t("Skip to content")}
       </a>
       <header className="sticky top-0 z-30 border-b border-border bg-card text-foreground print:hidden">
-        <div className="mx-auto grid w-full max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex w-full max-w-7xl justify-between items-center gap-3 px-4 sm:px-6">
           <Link
             to="/"
-            className="flex min-w-0 items-center gap-2 rounded-lg focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent"
+            aria-label="SDO ConnectCalapan home"
+            className="brand-link flex min-w-0 items-center gap-2 rounded-lg focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent"
           >
             <Logo />
-            <span className="min-w-0">
-              <span className="block truncate text-base font-bold leading-tight tracking-tight text-primary sm:text-lg">
-                SDO ConnectCalapan
-              </span>
-              <span className="mt-1 hidden sm:block truncate text-xs text-muted-foreground sm:text-sm">
-                {t("Schools Division Office · Calapan City")}
-              </span>
-            </span>
-          </Link>
+            <span className="brand-name">SDO ConnectCalapan</span>
+          </Link>{" "}
+          {!kiosk && sync.snapshot?.email && (
+            <nav
+              aria-label={t("Main menu")}
+              className="portal-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-card lg:static lg:border-b-0 lg:border-t-0 lg:pb-0 lg:shadow-none print:hidden"
+            >
+              <ul className="mx-auto flex w-full max-w-5xl gap-0.5 px-1 py-2 lg:gap-1 lg:px-0">
+                {menu.map((item) => (
+                  <li key={item.label} className="min-w-0 flex-1 lg:flex-none">
+                    <Link
+                      to={item.to}
+                      activeOptions={{ exact: true }}
+                      className="relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[0.65rem] font-semibold leading-tight text-muted-foreground hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring data-[status=active]:bg-secondary data-[status=active]:text-primary lg:flex-row lg:gap-1.5 lg:px-2.5 lg:text-sm"
+                    >
+                      <item.icon className="size-5" aria-hidden />
+                      <span className="text-center xl:hidden">
+                        {lang === "fil" && item.to === "/book"
+                          ? "Iskedyul"
+                          : t(
+                              item.to === "/account"
+                                ? "Account"
+                                : item.to === "/directory"
+                                  ? "Offices"
+                                  : item.to === "/documents"
+                                    ? "Files"
+                                    : item.label,
+                            )}
+                      </span>
+                      <span className="hidden xl:inline">{t(item.label)}</span>
+                      {item.to === "/account" && unread > 0 && (
+                        <span className="absolute right-1 top-0 rounded-full bg-accent px-1.5 text-[0.65rem] text-accent-foreground lg:static">
+                          {unread}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
@@ -149,44 +182,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-
-      {!kiosk && sync.snapshot?.email && (
-        <nav
-          aria-label={t("Main menu")}
-          className="portal-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-card md:static md:border-b md:border-t-0 md:pb-0 md:shadow-none print:hidden"
-        >
-          <ul className="mx-auto flex w-full max-w-5xl gap-0.5 px-1 py-2 md:gap-1 md:px-6">
-            {menu.map((item) => (
-              <li key={item.label} className="min-w-0 flex-1 md:flex-none">
-                <Link
-                  to={item.to}
-                  activeOptions={{ exact: true }}
-                  className="relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[0.65rem] font-semibold leading-tight text-muted-foreground hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring data-[status=active]:bg-secondary data-[status=active]:text-primary md:flex-row md:gap-2 md:px-4 md:text-sm"
-                >
-                  <item.icon className="size-5" aria-hidden />
-                  <span className="text-center md:hidden">
-                    {t(
-                      item.to === "/account"
-                        ? "Account"
-                        : item.to === "/directory"
-                          ? "Offices"
-                          : item.to === "/documents"
-                            ? "Files"
-                            : item.label,
-                    )}
-                  </span>
-                  <span className="hidden md:inline">{t(item.label)}</span>
-                  {item.to === "/account" && unread > 0 && (
-                    <span className="absolute right-1 top-0 rounded-full bg-accent px-1.5 text-[0.65rem] text-accent-foreground md:static">
-                      {unread}
-                    </span>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
 
       {(sync.error || sync.pending > 0 || !sync.online) && (
         <section
@@ -229,7 +224,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="border-t border-border bg-card pb-24 md:pb-0 print:hidden">
+      <footer className="border-t border-border bg-card pb-24 lg:pb-0 print:hidden">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-5 gap-y-3 px-4 py-5 text-sm sm:px-6">
           <Link
             to="/paper-form"
@@ -237,22 +232,25 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             {t("Paper fallback form")}
           </Link>
-          {!kiosk && sync.snapshot?.role === "public" && sync.snapshot.email && (
-            <>
-              <Link
-                to="/survey"
-                className="font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                {t("Survey")}
-              </Link>
-              <Link
-                to="/partners"
-                className="font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                {t("Partners")}
-              </Link>
-            </>
-          )}
+          {!kiosk &&
+            pathname !== "/" &&
+            sync.snapshot?.role === "public" &&
+            sync.snapshot.email && (
+              <>
+                <Link
+                  to="/survey"
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  {t("Survey")}
+                </Link>
+                <Link
+                  to="/partners"
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  {t("Partners")}
+                </Link>
+              </>
+            )}
           <button
             className="inline-flex items-center gap-2 py-2 text-primary"
             onClick={() => void sync.retry()}
@@ -261,9 +259,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             {t("Refresh")}
           </button>
           <HelpButton />
-          <p className="w-full border-t border-border pt-3 text-xs text-muted-foreground">
-            {t("SDO ConnectCalapan")}
-          </p>
         </div>
       </footer>
     </div>

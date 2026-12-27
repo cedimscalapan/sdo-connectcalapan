@@ -62,7 +62,6 @@ function InboxBody() {
       <PageHeader
         title={t("My Inbox")}
         subtitle={s.offices.find((o) => o.id === session.officeId)?.name ?? ""}
-        back={false}
       />
       {sync.snapshot?.role === "admin" && (
         <div className="mb-4 max-w-sm">

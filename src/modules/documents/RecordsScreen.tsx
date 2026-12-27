@@ -97,11 +97,7 @@ function Records() {
 
   return (
     <div className="grid gap-4">
-      <PageHeader
-        title={t("Records")}
-        subtitle={t("Register, route and release documents.")}
-        back={false}
-      />
+      <PageHeader title={t("Records")} subtitle={t("Register, route and release documents.")} />
       <form
         className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
         onSubmit={async (e) => {

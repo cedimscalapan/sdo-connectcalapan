@@ -260,35 +260,29 @@
   position: relative;
 }
 .wordmark {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  font-size: 21px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 18px;
 }
 .wordmark img {
-  border-radius: 13px;
-  box-shadow: 0 0 0 1px oklch(1 0 0/0.32);
+  border-radius: 50%;
+  width: 110px;
+  height: auto;
+  box-shadow: 0 5px 20px oklch(0.15 0.04 250/0.15);
 }
-.entry-title {
-  margin-top: 62px;
+.wordmark h1 {
+  font-size: clamp(1.8rem, 2.8vw, 2.25rem);
+  letter-spacing: -0.044em;
+  line-height: 1.2;
+  font-weight: 700;
 }
-.entry-title > p:first-child {
-  font-size: 0.77rem;
-  letter-spacing: 0.17em;
-  font-weight: 650;
-  text-transform: uppercase;
-  color: oklch(0.93 0.055 190);
+.wordmark p {
+  font-size: 15px;
+  line-height: 1.4;
+  margin-top: 7px;
+  color: oklch(0.97 0.02 220);
 }
-.entry-title h1 {
-  font:
-    normal clamp(3rem, 5vw, 4.35rem)/1.1 Georgia,
-    serif;
-  letter-spacing: -0.05em;
-  margin: 9px 0 17px;
-}
-
 .signin {
   padding: 52px clamp(36px, 5vw, 76px);
   align-self: center;
@@ -455,30 +449,26 @@
     background: linear-gradient(
       90deg,
       oklch(0.24 0.08 254/0.96),
-      oklch(0.27 0.08 250/0.67) 47%,
-      transparent 92%
+      oklch(0.27 0.08 250/0.83) 62%,
+      oklch(0.27 0.08 250/0.18) 99%
     );
     z-index: -1;
   }
-  .entry-title {
-    margin-top: 22px;
-  }
-  .entry-title h1 {
-    font-size: 34px;
-    margin: 3px 0 0;
-  }
-  .entry-title > p:first-child {
-    font-size: 10px;
-  }
   .wordmark {
-    font-size: 17px;
-    gap: 9px;
+    display: flex;
+    text-align: left;
+    gap: 14px;
   }
   .wordmark img {
-    width: 33px;
-    border-radius: 9px;
+    width: 66px;
   }
-
+  .wordmark h1 {
+    font-size: clamp(17px, 5vw, 23px);
+  }
+  .wordmark p {
+    font-size: clamp(11px, 3vw, 14px);
+    margin-top: 4px;
+  }
   .signin {
     padding: 28px 30px;
   }
@@ -517,10 +507,26 @@
 
 /* Portal navigation and shared work screens */
 .portal > header > div {
-  padding-block: 13px;
+  min-height: 72px;
+  padding-block: 8px;
 }
-.portal > header img {
-  width: 40px;
+.brand-name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: var(--primary);
+}
+.dashboard-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.dashboard-tools select {
+  flex: 1;
+  max-width: 350px;
 }
 .portal-nav a[data-status="active"] {
   background: var(--secondary);
@@ -552,20 +558,16 @@
   flex-wrap: wrap;
   gap: 6px 18px;
 }
-.page-heading > a {
-  width: 100%;
-  margin-bottom: 4px;
-}
+
 .page-heading p {
   font-size: 15px;
   margin-top: 0;
 }
 .portal .dashboard-tabs {
   background: transparent;
-  border-bottom: 1px solid var(--border);
   border-radius: 0;
   padding: 0;
-  gap: 10px;
+  gap: 4px;
 }
 .dashboard-tabs [role="tab"] {
   border-radius: 0;
@@ -660,12 +662,12 @@
   background:
     linear-gradient(
       90deg,
-      oklch(0.29 0.086 252) 28%,
+      oklch(0.29 0.086 252) 36%,
       oklch(0.29 0.086 252/0.9) 46%,
       transparent 95%
     ),
     url("/calapan.svg") right 74% / 65% auto no-repeat;
-  min-height: 170px;
+  min-height: 120px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -686,18 +688,16 @@
   .coast {
     background-size: cover;
   }
-  .entry-title {
-    margin-top: 48px;
-  }
 }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .portal > header > div {
-    padding: 10px 14px;
+    min-height: 64px;
+    padding: 8px 14px;
     gap: 7px;
   }
   .portal > header img {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
   }
   .portal > header button {
     font-size: 12px;
@@ -716,6 +716,8 @@
   .portal-nav ul {
     padding-block: 5px;
   }
+}
+@media (max-width: 767px) {
   .users {
     grid-template-columns: 1fr;
   }
@@ -735,7 +737,7 @@
   }
   .service-banner {
     background-size: cover, cover;
-    min-height: 138px;
+    min-height: 100px;
     padding: 20px;
   }
   .service-banner h1 {
@@ -761,7 +763,7 @@
   }
 }
 @media (max-width: 410px) {
-  .portal > header a span span:first-child {
+  .brand-name {
     font-size: 14px;
   }
   .portal-nav ul {
@@ -772,9 +774,59 @@
     min-width: 49px;
   }
 }
-@media (max-width: 365px) {
-  .portal > header a img {
+@media (max-width: 440px) {
+  .brand-name {
+    font-size: 15px;
+    max-width: 112px;
+  }
+  .portal > header > div {
+    padding-inline: 10px;
+  }
+  .brand-link {
+    gap: 5px;
+  }
+  .portal > header button span {
+    padding-inline: 5px;
+  }
+  .portal > header button[aria-label="Account settings"] {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .wordmark img {
+    width: 54px;
+  }
+  .wordmark {
+    gap: 9px;
+  }
+  .portal > header img {
+    width: 38px;
+    height: 38px;
+  }
+  .brand-name {
+    font-size: 14px;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .portal-nav a svg {
     display: none;
+  }
+  .portal-nav a {
+    padding-inline: 8px;
+  }
+  .brand-name {
+    font-size: 16px;
+  }
+}
+@media (min-width: 1024px) {
+  .portal-nav ul {
+    padding-block: 0;
+  }
+  .portal-nav a {
+    min-height: 42px;
+  }
+  .portal #main {
+    padding-top: 22px;
   }
 }
 
@@ -818,5 +870,26 @@ html {
   }
   .users p {
     font-size: 13px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .portal-nav {
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .portal-nav li {
+    min-width: max-content;
+  }
+  .brand-link {
+    flex-shrink: 0;
+  }
+  .portal-nav ul {
+    width: max-content;
+  }
+}
+@media (max-width: 1023px) {
+  .portal-nav a {
+    overflow-wrap: anywhere;
   }
 }

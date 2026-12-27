@@ -1,5 +1,5 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { ArrowLeft, Printer, ShieldAlert, type LucideIcon } from "lucide-react";
+import { Printer, ShieldAlert, type LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -7,26 +7,9 @@ import { ROLE_LABEL, useApp } from "@/lib/store";
 import type { Priority, Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function PageHeader({
-  title,
-  subtitle,
-  back = true,
-}: {
-  title: string;
-  subtitle?: string;
-  back?: boolean;
-}) {
-  const { t } = useApp();
+export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <header className="page-heading mb-5">
-      {back && (
-        <Link
-          to="/"
-          className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-primary underline-offset-4 hover:underline"
-        >
-          <ArrowLeft className="size-4" aria-hidden /> {t("Home")}
-        </Link>
-      )}
       <h1 className="text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
         {title}
       </h1>

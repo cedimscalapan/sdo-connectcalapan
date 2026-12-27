@@ -2,7 +2,6 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   CalendarPlus,
-  Building2,
   FileSearch,
   Handshake,
   MapPinned,
@@ -87,9 +86,6 @@ export function HomeScreen() {
   return (
     <div>
       <section className="service-banner relative overflow-hidden rounded-3xl border border-border bg-secondary/60 px-5 py-7 sm:px-8 sm:py-9">
-        <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary">
-          <Building2 className="size-4" aria-hidden /> {t("Online services")}
-        </p>
         <h1 className="max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
           {isPublic
             ? me

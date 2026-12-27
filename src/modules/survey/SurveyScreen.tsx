@@ -77,7 +77,6 @@ export function SurveyScreen({
     <PageHeader
       title={t("Tell us how we did")}
       subtitle={t("3 short questions. Your answers help us serve you better.")}
-      back={!kiosk}
     />
   );
 

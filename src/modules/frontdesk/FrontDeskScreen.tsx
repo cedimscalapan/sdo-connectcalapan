@@ -9,7 +9,6 @@ export function FrontDeskScreen() {
       <PageHeader
         title={t("Front Desk")}
         subtitle={t("Check in visitors and manage appointment requests.")}
-        back={false}
       />
       <VisitorList officeId={null} canWalkIn />
     </RoleGate>

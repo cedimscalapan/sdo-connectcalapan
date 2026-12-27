@@ -87,12 +87,16 @@ export function OperatorGate({ children }: { children: ReactNode }) {
       <div className="entry-frame">
         <section className="coast">
           <div className="wordmark">
-            <img src="/portal-mark.svg" width="44" height="44" alt="" />
-            SDO ConnectCalapan
-          </div>
-          <div className="entry-title">
-            <p>Schools Division Office</p>
-            <h1>Calapan City</h1>
+            <img
+              src="/sdo-calapan.jpg"
+              width="112"
+              height="112"
+              alt="Schools Division of Calapan City seal"
+            />
+            <div>
+              <h1>SDO ConnectCalapan</h1>
+              <p>Schools Division of Calapan City</p>
+            </div>
           </div>
         </section>
         <section className="signin" aria-labelledby="signin-heading">
