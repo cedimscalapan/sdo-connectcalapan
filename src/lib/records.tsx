@@ -51,7 +51,7 @@ export function Attachment({ doc }: { doc: Doc }) {
   );
 }
 export function OperatorGate({ children }: { children: ReactNode }) {
-  const [creating, setCreating] = useState(false);
+  const [changing, setChanging] = useState(false);
   const [user, setUser] = useState("");
   const [message, setMessage] = useState("");
   useEffect(() => {
@@ -64,7 +64,16 @@ export function OperatorGate({ children }: { children: ReactNode }) {
     return (
       <div key={user}>
         <div className="bg-primary p-2 text-center text-primary-foreground print:hidden">
-          Signed in ·{" "}
+          <button
+            className="underline"
+            onClick={() => {
+              setChanging(!changing);
+              setMessage("");
+            }}
+          >
+            Change password
+          </button>{" "}
+          ·{" "}
           <button
             className="underline"
             onClick={() => {
@@ -75,6 +84,51 @@ export function OperatorGate({ children }: { children: ReactNode }) {
             Sign out
           </button>
         </div>
+        {changing && (
+          <form
+            className="mx-auto grid max-w-md gap-3 p-5"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              const fields = new FormData(form);
+              const password = String(fields.get("password"));
+              if (password !== fields.get("again")) {
+                setMessage("Passwords do not match.");
+                return;
+              }
+              const { error } = await db.auth.updateUser({ password });
+              if (!error) form.reset();
+              setMessage(error ? error.message : "Password updated.");
+            }}
+          >
+            <label>
+              New password (12–72 characters)
+              <input
+                className="block w-full rounded border p-3"
+                required
+                minLength={12}
+                maxLength={72}
+                type="password"
+                autoComplete="new-password"
+                name="password"
+              />
+            </label>
+            <label>
+              Confirm password
+              <input
+                className="block w-full rounded border p-3"
+                required
+                type="password"
+                autoComplete="new-password"
+                name="again"
+              />
+            </label>
+            <button className="rounded bg-primary text-primary-foreground p-3">
+              Save password
+            </button>
+            <p role="status">{message}</p>
+          </form>
+        )}
         {children}
       </div>
     );
@@ -90,20 +144,6 @@ export function OperatorGate({ children }: { children: ReactNode }) {
         onSubmit={async (e) => {
           e.preventDefault();
           const fields = new FormData(e.currentTarget);
-          if (creating) {
-            setMessage("Creating account…");
-            const { error } = await db.auth.signUp({
-              email: String(fields.get("email")),
-              password: String(fields.get("password")),
-            });
-            setMessage(
-              error
-                ? error.message
-                : "Check your email to confirm the account, then return here to sign in.",
-            );
-            if (!error) setCreating(false);
-            return;
-          }
           setMessage("Signing in…");
           const { error } = await db.auth.signInWithPassword({
             email: String(fields.get("email")),
@@ -129,22 +169,11 @@ export function OperatorGate({ children }: { children: ReactNode }) {
             type="password"
             name="password"
             required
-            autoComplete={creating ? "new-password" : "current-password"}
+            autoComplete="current-password"
           />
         </label>
-        <button className="rounded bg-primary text-primary-foreground p-3">
-          {creating ? "Create account" : "Sign in"}
-        </button>
-        <button
-          type="button"
-          className="underline"
-          onClick={() => {
-            setCreating(!creating);
-            setMessage("");
-          }}
-        >
-          {creating ? "Back to sign in" : "First time? Create an account"}
-        </button>
+        <button className="rounded bg-primary text-primary-foreground p-3">Sign in</button>
+        <p>Contact your administrator to get an account.</p>
         <p role="status">{message}</p>
       </form>
     </main>

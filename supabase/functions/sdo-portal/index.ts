@@ -49,7 +49,42 @@ Deno.serve(async (req) => {
     });
     if (cmd === "read") return reply(snapshot());
     if (!uid) return reply({ error: "Please sign in first." }, 401);
-    if (cmd === "assign" || cmd === "list") return reply({ result: await rpc(cmd, args[0]) });
+
+    if (["createUser", "assign", "list"].includes(cmd)) {
+      if (a.role !== "admin") return reply({ error: "Administrator access required." }, 403);
+      if (cmd === "createUser") {
+        const { email, password, role, officeId } = args[0] ?? {};
+        if (
+          typeof email !== "string" ||
+          typeof password !== "string" ||
+          password.length < 12 ||
+          password.length > 72 ||
+          !["public", "staff", "records", "frontdesk"].includes(role) ||
+          (role === "staff" && !a.state.offices.some((o) => o.id === officeId))
+        )
+          return reply({ error: "Check the email, password, role and office." }, 400);
+        const { error } = await db.auth.admin.createUser({
+          email: email.trim().toLowerCase(),
+          password,
+          email_confirm: true,
+          app_metadata: {
+            portal_creator: uid,
+            portal_role: role,
+            portal_office: role === "staff" ? officeId : null,
+          },
+        });
+        if (error)
+          return reply(
+            {
+              error:
+                "Account creation failed. Check the address, password requirements and whether the account already exists.",
+            },
+            400,
+          );
+        return reply({ created: true });
+      }
+      return reply({ result: await rpc(cmd, args[0]) });
+    }
     if (cmd === "download") {
       const doc = visible(a, uid).documents.find((d) => d.id === args[0]);
       if (!doc?.filePath) throw Error();

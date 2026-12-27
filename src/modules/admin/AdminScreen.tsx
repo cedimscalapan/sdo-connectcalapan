@@ -43,7 +43,7 @@ import {
 
 const TABS: [string, string][] = [
   ["overview", "Overview"],
-  ["access", "Staff access"],
+  ["access", "Users"],
   ["partners", "Partners"],
   ["catalog", "Offices and services"],
   ["holidays", "Holidays"],
