@@ -57,17 +57,16 @@ export function StaffAccess() {
             <input type="email" className="w-full p-3 border rounded" required name="email" />
           </label>
           <label>
-            Initial password (12–72 characters)
+            Initial password (8–72 characters)
             <input
               className="block w-full p-3 border rounded"
               name="password"
               type="password"
               autoComplete="new-password"
               required
-              minLength={12}
+              minLength={8}
               maxLength={72}
-              pattern="(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{12,72}"
-              title="Use 12–72 characters with letters, numbers and a symbol."
+              title="Use 8–72 characters."
             />
           </label>
           <label>

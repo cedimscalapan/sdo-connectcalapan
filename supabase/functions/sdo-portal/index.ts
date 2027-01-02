@@ -17,7 +17,7 @@ const accountCreationMessage = (message: string) => {
   if (detail.includes("already been registered") || detail.includes("already exists"))
     return "That email already has an account. Use Change role to update its access.";
   if (detail.includes("password"))
-    return "The password does not meet the security policy. Use 12–72 characters with a mix of letters, numbers and symbols.";
+    return "Use a password between 8 and 72 characters.";
   if (detail.includes("email")) return "Enter a valid email address and try again.";
   return "Account creation failed. Please check the details and try again.";
 };
@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
         if (
           !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
           typeof password !== "string" ||
-          password.length < 12 ||
+          password.length < 8 ||
           password.length > 72 ||
           !["public", "staff", "records", "frontdesk"].includes(role) ||
           (role === "staff" && !a.state.offices.some((o) => o.id === officeId))
