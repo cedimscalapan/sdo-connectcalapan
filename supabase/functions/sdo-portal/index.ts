@@ -12,6 +12,15 @@ const headers = {
   "Cache-Control": "no-store",
 };
 const reply = (body: unknown, status = 200) => Response.json(body, { headers, status });
+const accountCreationMessage = (message: string) => {
+  const detail = message.toLowerCase();
+  if (detail.includes("already been registered") || detail.includes("already exists"))
+    return "That email already has an account. Use Change role to update its access.";
+  if (detail.includes("password"))
+    return "The password does not meet the security policy. Use 12–72 characters with a mix of letters, numbers and symbols.";
+  if (detail.includes("email")) return "Enter a valid email address and try again.";
+  return "Account creation failed. Please check the details and try again.";
+};
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST") return reply({}, 405);
@@ -54,8 +63,9 @@ Deno.serve(async (req) => {
       if (a.role !== "admin") return reply({ error: "Administrator access required." }, 403);
       if (cmd === "createUser") {
         const { email, password, role, officeId } = args[0] ?? {};
+        const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
         if (
-          typeof email !== "string" ||
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
           typeof password !== "string" ||
           password.length < 12 ||
           password.length > 72 ||
@@ -64,7 +74,7 @@ Deno.serve(async (req) => {
         )
           return reply({ error: "Check the email, password, role and office." }, 400);
         const { error } = await db.auth.admin.createUser({
-          email: email.trim().toLowerCase(),
+          email: normalizedEmail,
           password,
           email_confirm: true,
           app_metadata: {
@@ -74,13 +84,7 @@ Deno.serve(async (req) => {
           },
         });
         if (error)
-          return reply(
-            {
-              error:
-                "Account creation failed. Check the address, password requirements and whether the account already exists.",
-            },
-            400,
-          );
+          return reply({ error: accountCreationMessage(error.message) }, 400);
         return reply({ created: true });
       }
       return reply({ result: await rpc(cmd, args[0]) });

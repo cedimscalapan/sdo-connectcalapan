@@ -94,6 +94,8 @@ export function StaffAccess() {
                 required
                 minLength={12}
                 maxLength={72}
+                pattern="(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{12,72}"
+                title="Use 12–72 characters with letters, numbers and a symbol."
               />
             </label>
           )}
