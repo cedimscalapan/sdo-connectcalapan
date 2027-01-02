@@ -355,13 +355,15 @@ button.bg-primary, a.bg-primary {
     0 30px 85px -32px oklch(0.24 0.08 245/0.33),
     0 2px 8px oklch(0.22 0.07 240/0.05);
 }
+.entry { background: radial-gradient(circle at 20% 20%, #d9efff, transparent 42%), linear-gradient(135deg,#eaf5ff,#dcecff); }
 .coast {
-  background: oklch(0.3 0.09 250) url("/calapan.svg") center bottom/100% 100% no-repeat;
+  background: linear-gradient(160deg,#06275e 0%,#064aa7 65%,#0b2f70 100%) url("/calapan.svg") center bottom/100% 100% no-repeat;
   color: white;
   padding: clamp(32px, 4vw, 54px);
   min-height: 604px;
   position: relative;
 }
+.coast::after { content:"Serve · Connect · Empower"; position:absolute; left:0; right:0; bottom:2.2rem; text-align:center; font-size:1.2rem; font-style:italic; color:#fff; }
 .wordmark {
   display: grid;
   justify-items: center;
@@ -397,6 +399,7 @@ button.bg-primary, a.bg-primary {
   font-weight: 720;
   letter-spacing: -0.045em;
 }
+.signin h2::after { content:""; display:block; width:170px; height:5px; margin-top:1rem; border-radius:999px; background:linear-gradient(90deg,#1264dc 55%,#ffd21c 55% 78%,#ef3340 78%); }
 .signin > p,
 .account-help p {
   color: var(--muted-foreground);
