@@ -5,7 +5,6 @@ import type { Role } from "@/lib/types";
 type Assignment = { email: string; role: Role; officeId: string | null };
 export function StaffAccess() {
   const { s } = useApp();
-  const [create, setCreate] = useState(true);
   const [rows, setRows] = useState<Assignment[]>([]);
   const [role, setRole] = useState("staff");
   const [message, setMessage] = useState("");
@@ -18,19 +17,12 @@ export function StaffAccess() {
   async function assign(row: Assignment, password?: string) {
     setPending(true);
     try {
-      if (password !== undefined) {
-        await request("createUser", [{ ...row, password }]);
-        setMessage(
-          "Account created. Share the initial password privately and ask the user to change it after signing in.",
-        );
-        setCreate(false);
-        const fresh = await request("list").catch(() => null);
-        if (fresh) setRows(fresh.result);
-        return;
-      }
-      const { result } = await request("assign", [row]);
-      setRows(result);
-      setMessage("Access updated. The new permissions apply on the next request.");
+      await request("createUser", [{ ...row, password }]);
+      setMessage(
+        "Account created. Share the initial password privately and ask the user to change it after signing in.",
+      );
+      const fresh = await request("list").catch(() => null);
+      if (fresh) setRows(fresh.result);
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Unable to save permissions.");
     } finally {
@@ -42,28 +34,9 @@ export function StaffAccess() {
       <div className="rounded-2xl bg-card border p-5 shadow-card sm:p-6">
         <h2 className="font-bold text-xl">User accounts</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          {create
-            ? "Check the email address before granting access."
-            : "Choose the new role for an existing account."}
+          Check the email address before creating an account.
         </p>
-        <div className="modes">
-          {[true, false].map((mode) => (
-            <button
-              key={String(mode)}
-              disabled={pending}
-              aria-pressed={create === mode}
-              className={create === mode ? "font-bold underline" : "text-primary"}
-              onClick={() => {
-                setCreate(mode);
-                setMessage("");
-              }}
-            >
-              {mode ? "Create user" : "Change role"}
-            </button>
-          ))}
-        </div>
         <form
-          key={String(create)}
           className="grid gap-4"
           method="post"
           onSubmit={(e) => {
@@ -75,7 +48,7 @@ export function StaffAccess() {
                 role: role as Role,
                 officeId: role === "staff" ? String(f.get("office")) : null,
               },
-              create ? String(f.get("password")) : undefined,
+              String(f.get("password")),
             );
           }}
         >
@@ -83,22 +56,20 @@ export function StaffAccess() {
             Account email
             <input type="email" className="w-full p-3 border rounded" required name="email" />
           </label>
-          {create && (
-            <label>
-              Initial password (12–72 characters)
-              <input
-                className="block w-full p-3 border rounded"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={12}
-                maxLength={72}
-                pattern="(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{12,72}"
-                title="Use 12–72 characters with letters, numbers and a symbol."
-              />
-            </label>
-          )}
+          <label>
+            Initial password (12–72 characters)
+            <input
+              className="block w-full p-3 border rounded"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={12}
+              maxLength={72}
+              pattern="(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{12,72}"
+              title="Use 12–72 characters with letters, numbers and a symbol."
+            />
+          </label>
           <label>
             Role
             <select
@@ -129,7 +100,7 @@ export function StaffAccess() {
             disabled={pending}
             className="bg-primary text-primary-foreground p-3 rounded"
           >
-            {pending ? "Saving…" : create ? "Create user" : "Save permissions"}
+            {pending ? "Creating…" : "Create user"}
           </button>
         </form>
         <p className="mt-3 text-sm" role="status">
