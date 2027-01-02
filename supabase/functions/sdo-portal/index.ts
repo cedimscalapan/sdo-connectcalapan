@@ -79,6 +79,7 @@ Deno.serve(async (req) => {
           email_confirm: true,
           app_metadata: {
             portal_creator: uid,
+            portal_creator_email: a.email,
             portal_role: role,
             portal_office: role === "staff" ? officeId : null,
           },
