@@ -72,6 +72,7 @@ export function OperatorGate({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [registering, setRegistering] = useState(false);
   const [user, setUser] = useState("");
   const [message, setMessage] = useState("");
   useEffect(() => {
@@ -118,16 +119,18 @@ export function OperatorGate({ children }: { children: ReactNode }) {
               setBusy(true);
               setMessage("");
               try {
-                const { error } = await db.auth.signInWithPassword({
-                  email: String(fields.get("email")).trim(),
-                  password: String(fields.get("password")),
-                });
+                const email = String(fields.get("email")).trim();
+                const password = String(fields.get("password"));
+                const { error } = registering
+                  ? await db.auth.signUp({ email, password })
+                  : await db.auth.signInWithPassword({ email, password });
                 if (error)
                   setMessage(
                     error.status === 429
                       ? "Too many attempts. Wait a few minutes and try again."
-                      : "Unable to sign in. Check your email and password.",
+                      : registering ? error.message : "Unable to sign in. Check your email and password.",
                   );
+                else if (registering) setMessage("Account created. Check your email to confirm it, then sign in.");
               } catch {
                 setMessage("Check your internet connection and try again.");
               } finally {
@@ -169,10 +172,13 @@ export function OperatorGate({ children }: { children: ReactNode }) {
             </div>
             {message && <p role="alert">{message}</p>}
             <button className="entry-submit" disabled={busy || !ready}>
-              {busy ? "Signing in…" : "Sign in"}
+              {busy ? (registering ? "Creating…" : "Signing in…") : registering ? "Create public account" : "Sign in"}
               {busy ? <LoaderCircle className="animate-spin" /> : <ArrowRight />}
             </button>
           </form>
+          <button type="button" className="entry-toggle" onClick={() => { setRegistering(!registering); setMessage(""); }}>
+            {registering ? "Already have an account? Sign in" : "New to SDO ConnectCalapan? Create a public account"}
+          </button>
           <details className="account-help">
             <summary>Need help signing in?</summary>
             <p>

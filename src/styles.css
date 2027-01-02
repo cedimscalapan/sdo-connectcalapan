@@ -487,6 +487,7 @@ button.bg-primary, a.bg-primary {
 .users button[type="submit"]:hover {
   background: oklch(0.36 0.11 255);
 }
+.entry-toggle { display:block; width:100%; margin-top:1rem; color:var(--primary); font-weight:650; text-align:center; text-decoration:underline; }
 .entry-submit:disabled {
   opacity: 0.7;
 }
