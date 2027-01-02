@@ -94,6 +94,22 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {t("Skip to content")}
       </a>
+      <aside className="portal-sidebar print:hidden">
+        <Link to="/" className="sidebar-brand" aria-label="SDO ConnectCalapan home">
+          <Logo />
+          <strong>SDO ConnectCalapan</strong>
+          <small>Serve · Connect · Empower</small>
+        </Link>
+        <nav aria-label={t("Main menu")}>
+          {menu.map((item) => (
+            <Link key={item.label} to={item.to} activeOptions={{ exact: true }}>
+              <item.icon className="size-5" aria-hidden /> <span>{t(item.label)}</span>
+            </Link>
+          ))}
+        </nav>
+        <div className="sidebar-help"><LifeBuoy className="size-5" /> <span>Need help?<small>We’re here for you.</small></span></div>
+      </aside>
+      <div className="portal-content">
       <header className="sticky top-0 z-30 border-b border-border bg-card text-foreground print:hidden">
         <div className="mx-auto flex w-full max-w-7xl justify-between items-center gap-3 px-4 sm:px-6">
           <Link
@@ -261,6 +277,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <HelpButton />
         </div>
       </footer>
+      </div>
     </div>
   );
 }
