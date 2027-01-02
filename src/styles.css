@@ -370,6 +370,8 @@ button.bg-primary, a.bg-primary {
   text-align: center;
   gap: 18px;
 }
+.deped-mark { font-size:2rem; font-weight:900; letter-spacing:-.08em; color:white; }
+.deped-mark strong { color:#ef3340; letter-spacing:-.04em; }
 .wordmark img {
   border-radius: 50%;
   width: 110px;
@@ -382,6 +384,11 @@ button.bg-primary, a.bg-primary {
   line-height: 1.2;
   font-weight: 700;
 }
+.wordmark h1 em { color:#ffc400; font-style:normal; }
+.mission-grid { position:absolute; left:2rem; right:2rem; bottom:1rem; display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid rgb(255 255 255 / 45%); padding-top:1rem; }
+.mission-grid span { display:flex; flex-direction:column; align-items:center; gap:.25rem; border-right:1px solid rgb(255 255 255 / 45%); font-size:1.6rem; }
+.mission-grid span:last-child { border:0; }
+.mission-grid small { text-align:center; font-size:.7rem; line-height:1.2; }
 .wordmark p {
   font-size: 15px;
   line-height: 1.4;
@@ -822,6 +829,11 @@ button.bg-primary, a.bg-primary {
   .portal-nav ul {
     padding-block: 5px;
   }
+}
+@media (max-width: 700px) {
+  .mission-grid { position:static; margin-top:2rem; }
+  .mission-grid small { font-size:.58rem; }
+  .deped-mark { font-size:1.5rem; }
 }
 @media (max-width: 767px) {
   .users {

@@ -87,6 +87,7 @@ export function OperatorGate({ children }: { children: ReactNode }) {
       <div className="entry-frame">
         <section className="coast">
           <div className="wordmark">
+            <p className="deped-mark">DepEd <strong>MATATAG</strong></p>
             <img
               src="/sdo-calapan.jpg"
               width="112"
@@ -94,9 +95,15 @@ export function OperatorGate({ children }: { children: ReactNode }) {
               alt="Schools Division of Calapan City seal"
             />
             <div>
-              <h1>SDO ConnectCalapan</h1>
+              <h1>SDO <em>Connect</em>Calapan</h1>
               <p>Schools Division of Calapan City</p>
             </div>
+          </div>
+          <div className="mission-grid" aria-label="Our service commitments">
+            <span>▣<small>Quality<br />Education</small></span>
+            <span>♟<small>Stronger<br />Partnerships</small></span>
+            <span>⚙<small>Innovative<br />Service</small></span>
+            <span>♢<small>Inclusive<br />Community</small></span>
           </div>
         </section>
         <section className="signin" aria-labelledby="signin-heading">
