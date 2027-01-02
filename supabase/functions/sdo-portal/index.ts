@@ -83,6 +83,10 @@ Deno.serve(async (req) => {
             portal_role: role,
             portal_office: role === "staff" ? officeId : null,
           },
+          user_metadata: {
+            portal_role: role,
+            portal_office: role === "staff" ? officeId : null,
+          },
         });
         if (error)
           return reply({ error: accountCreationMessage(error.message) }, 400);
