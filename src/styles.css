@@ -357,7 +357,7 @@ button.bg-primary, a.bg-primary {
 }
 .entry { background: radial-gradient(circle at 20% 20%, #d9efff, transparent 42%), linear-gradient(135deg,#eaf5ff,#dcecff); }
 .coast {
-  background: linear-gradient(160deg,#06275e 0%,#064aa7 65%,#0b2f70 100%) url("/calapan.svg") center bottom/100% 100% no-repeat;
+  background: linear-gradient(160deg,#06275e 0%,#064aa7 65%,#0b2f70 100%);
   color: white;
   padding: clamp(32px, 4vw, 54px);
   min-height: 604px;
