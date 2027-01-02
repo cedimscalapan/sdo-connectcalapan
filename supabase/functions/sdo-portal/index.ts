@@ -19,7 +19,7 @@ const accountCreationMessage = (message: string) => {
   if (detail.includes("password"))
     return "Use a password between 8 and 72 characters.";
   if (detail.includes("email")) return "Enter a valid email address and try again.";
-  return "Account creation failed. Please check the details and try again.";
+  return `Account creation failed: ${message}`;
 };
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers });
